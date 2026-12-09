@@ -241,7 +241,7 @@
         toggle("Reduce motion", "Turn off sliding and background movement", "reduce", "pulse"));
     } else {
       body = h("div", { class: "body about" },
-        h("div", { class: "hero" }, h("div", { class: "orb" }), h("div", {}, h("strong", {}, "hry433 game launcher"), h("span", {}, "Pick a game and play it in your browser."))),
+        h("div", { class: "hero" }, h("div", { class: "orb" }), h("div", {}, h("strong", {}, "HRY Games"), h("span", {}, "Pick a game and play it in your browser."))),
         h("div", { class: "facts" },
           fact("user", "Made by hry433"),
           fact("gamepad", "FNaF World by Scott Cawthon", "HTML5 port by irv77, used with his permission"),
