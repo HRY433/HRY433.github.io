@@ -6,10 +6,17 @@
       "tag": "RPG",
       "players": "1 player",
       "by": "Scott Cawthon",
+      "steamAppId": "427920",
       "icon": "games/fnaf-world/icon.png",
       "banner": "games/fnaf-world/banner.png",
-      "description": "Featuring the entire cast from the Five Nights at Freddy's series, this fantasy RPG will let players control their favorite animatronics in a an epic animated adventure! With 40 playable characters, multiple endings, multiple difficulties, and a great soundtrack from artist Leon Riskin, FNaF World hits the ground running and doesn't stop. Take control of Freddy and the gang as they set out on a quest in the world beneath worlds, a world that reflects the actions and deeds of the flipside, where things have started becoming distorted and broken. Lead your team deeper into this digital world to find the source of these glitches and monsters, and restore it to what it was designed to be- a safe haven. But be careful, behind the curtain there may be something even more sinister pulling the strings...",
+      "description": "Featuring the entire cast from the Five Nights at Freddy's series...",
       "url": "games/fnaf-world/index.html"
+    },
+    {
+      "title": "My Single-HTML Game",
+      "tag": "Arcade",
+      "url": "games/my-single-game.html",
+      "steamAppId": "440"
     }
   ]
 }
