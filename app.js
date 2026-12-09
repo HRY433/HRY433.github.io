@@ -8,7 +8,7 @@
     { id: "settings", label: "settings", title: "Settings", dot: "#aab2bb", icon: "gear" },
   ];
 
-  // Simple line icons (24x24). Game icons can be picked per game with "icon" in games.json.
+  // Simple line icons (24x24). Game icons can be picked by name or image URL/path in games.json.
   const ICONS = {
     gamepad: '<path d="M7 6h10a4 4 0 0 1 4 4v3.5a3.5 3.5 0 0 1-6 2.5l-1-1.2h-4L9 16a3.5 3.5 0 0 1-6-2.5V10a4 4 0 0 1 4-4z"/><path d="M7.5 10.5h4M9.5 8.5v4"/><circle cx="15.5" cy="10" r=".8"/><circle cx="17.5" cy="12" r=".8"/>',
     search:  '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
@@ -30,10 +30,27 @@
   };
   const TAG_ICON = { rpg: "shield", arcade: "gamepad", puzzle: "puzzle", horror: "ghost" };
 
+  const USERNAME_KEY = "username";
+  const DEFAULT_USERNAME = "hry433";
+
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   };
+
+  function getUsername() {
+    const saved = store.get(USERNAME_KEY, DEFAULT_USERNAME);
+    return typeof saved === "string" && saved.trim() ? saved.trim() : DEFAULT_USERNAME;
+  }
+
+  function setUsername(next) {
+    const clean = String(next || "").trim().slice(0, 24) || DEFAULT_USERNAME;
+    store.set(USERNAME_KEY, clean);
+    return clean;
+  }
+
+  // Expose username helper globally so future modules (like chat) can read it cleanly
+  window.HRYUser = { getUsername, setUsername };
 
   const state = {
     blade: "games",
@@ -59,13 +76,44 @@
     return el;
   }
 
-  // Icons come only from the ICONS map above (never from game data).
   function icon(name, cls) {
     const t = document.createElement("template");
     t.innerHTML = `<svg class="i ${cls || ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.gamepad}</svg>`;
     return t.content.firstChild;
   }
-  const gameIcon = (g) => g.icon || TAG_ICON[(g.tag || "").toLowerCase()] || "gamepad";
+
+  function isImageSrc(val) {
+    return typeof val === "string" && val.trim().length > 0 && (
+      val.includes("/") || val.startsWith(".") || val.startsWith("http") || val.startsWith("data:image/")
+    );
+  }
+
+  const fallbackIconName = (g) => (g.icon && ICONS[g.icon]) ? g.icon : (TAG_ICON[(g.tag || "").toLowerCase()] || "gamepad");
+
+  function renderGameThumb(g) {
+    const wrap = h("span", { class: "thumb" });
+    if (isImageSrc(g.icon)) {
+      const img = h("img", { src: g.icon, alt: "" });
+      img.addEventListener("error", () => wrap.replaceChildren(icon(fallbackIconName(g))));
+      wrap.append(img);
+    } else {
+      wrap.append(icon(fallbackIconName(g)));
+    }
+    return wrap;
+  }
+
+  function renderGameCover(g) {
+    const wrap = h("div", { class: "cover" });
+    const bannerSrc = g.banner || g.cover;
+    if (isImageSrc(bannerSrc)) {
+      const img = h("img", { src: bannerSrc, alt: "" });
+      img.addEventListener("error", () => wrap.replaceChildren(icon(fallbackIconName(g))));
+      wrap.append(img);
+    } else {
+      wrap.append(icon(fallbackIconName(g)));
+    }
+    return wrap;
+  }
 
   let ac = null;
   function tick(freq = 660, dur = 0.07) {
@@ -141,7 +189,7 @@
     const listEl = h("div", { class: "list", role: "listbox", "aria-label": "Games" });
     list.forEach((g) => {
       const row = h("button", { class: "row" + (g === cur ? " sel" : ""), type: "button", role: "option", "aria-selected": String(g === cur) },
-        h("span", { class: "thumb" }, icon(gameIcon(g))),
+        renderGameThumb(g),
         h("span", { class: "nm" }, g.title),
         isFav(g.id) ? icon("starfill", "fv") : null,
         g.tag ? h("span", { class: "tg" }, g.tag) : null);
@@ -149,11 +197,10 @@
       listEl.append(row);
     });
 
-    const cover = h("div", { class: "cover" });
-    if (cur.cover) cover.append(h("img", { src: cur.cover, alt: "" })); else cover.append(icon(gameIcon(cur)));
+    const cover = renderGameCover(cur);
 
     const chips = h("div", { class: "chips" });
-    if (cur.tag) chips.append(h("span", { class: "chip" }, icon(gameIcon(cur)), cur.tag));
+    if (cur.tag) chips.append(h("span", { class: "chip" }, icon(fallbackIconName(cur)), cur.tag));
     if (cur.players) chips.append(h("span", { class: "chip" }, icon("user"), cur.players));
     chips.append(h("span", { class: "chip" }, icon("globe"), "Plays in browser"));
 
@@ -219,9 +266,33 @@
     let body;
     if (id === "games") {
       const n = state.games.length, f = state.fav.filter((x) => state.games.some((g) => g.id === x)).length;
+      const nameInput = h("input", {
+        class: "name-input",
+        type: "text",
+        maxlength: "24",
+        "aria-label": "Username",
+        value: getUsername(),
+      });
+      const commitName = () => {
+        const updated = setUsername(nameInput.value);
+        nameInput.value = updated;
+        tick(620, 0.06);
+      };
+      nameInput.addEventListener("change", commitName);
+      nameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          nameInput.blur();
+        }
+      });
+
       const profile = h("div", { class: "profile" },
         h("div", { class: "orb" }),
-        h("div", { class: "pi" }, h("strong", {}, "hry433"), h("span", {}, `${n} game${n === 1 ? "" : "s"} · ${f} favorite${f === 1 ? "" : "s"}`)));
+        h("div", { class: "pi" },
+          h("div", { class: "name-row" }, nameInput),
+          h("span", {}, `${n} game${n === 1 ? "" : "s"} · ${f} favorite${f === 1 ? "" : "s"} · Click name to edit`)
+        )
+      );
       const filters = h("div", { class: "filters", role: "tablist" },
         ...[["all", "All games", "grid"], ["recent", "Recently played", "clock"], ["fav", "Favorites", "star"]].map(([k, t, ic]) => {
           const p = h("button", { class: "pill" + (state.filter === k ? " on" : ""), type: "button", role: "tab", "aria-selected": String(state.filter === k) }, icon(ic), t);
@@ -308,7 +379,7 @@
 
   // ---------- input: keyboard + swipe ----------
   addEventListener("keydown", (e) => {
-    if (e.target.matches && e.target.matches("input")) { if (e.key === "Escape") e.target.blur(); return; }
+    if (e.target.matches && e.target.matches("input, textarea")) { if (e.key === "Escape") e.target.blur(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
     else if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
@@ -321,7 +392,7 @@
   let sx = 0, sy = 0, st = 0;
   root.addEventListener("touchstart", (e) => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
   root.addEventListener("touchend", (e) => {
-    if (e.target.closest && e.target.closest("input")) return;
+    if (e.target.closest && e.target.closest("input, textarea")) return;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - st < 700) step(dx < 0 ? 1 : -1);
   }, { passive: true });
