@@ -14,6 +14,10 @@
     {
       "title": "Five Nights at Freddy's",
       "tag": "Point n' Click",
+      "players": "1 player",
+      "by": "Scott Cawthon",
+      "icon": "games/fnaf1/icon.png",
+      "banner": "games/fnaf1/banner.png",
       "url": "games/fnaf1/fnaf.html"
     }
   ]
