@@ -1,5 +1,7 @@
 (() => {
   "use strict";
+  if (window.__HRY_BOOTED__) return;
+  window.__HRY_BOOTED__ = true;
 
   const BLADES = [
     { id: "about",    label: "about",    title: "About",    dot: "#f6ad3e", icon: "info" },
@@ -143,6 +145,7 @@
   // ---------- skeleton ----------
   const root = document.getElementById("blades");
   const dash = document.getElementById("dash");
+  root.replaceChildren();
   const els = {};
 
   BLADES.forEach((b) => {
