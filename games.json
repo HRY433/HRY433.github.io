@@ -14,12 +14,7 @@
     {
       "title": "Five Nights at Freddy's",
       "tag": "Point n' Click",
-      "players": "1 player",
-      "by": "Scott Cawthon",
-      "icon": "games/fnaf-world/icon.png",
-      "banner": "games/fnaf-world/banner.png",
-      "url": "games/fnaf.html",
-      "steamAppId": "440"
+      "url": "games/fnaf1/fnaf.html"
     }
   ]
 }
