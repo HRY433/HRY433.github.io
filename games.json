@@ -1,0 +1,13 @@
+{
+  "games": [
+    {
+      "id": "fnaf-world",
+      "title": "FNaF World",
+      "tag": "RPG",
+      "players": "1 player",
+      "by": "Game by Scott Cawthon · HTML5 port by irv77",
+      "description": "The turn-based RPG spin-off from the Five Nights at Freddy's series, playable in your browser.",
+      "url": "games/fnaf-world/index.html"
+    }
+  ]
+}
