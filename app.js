@@ -31,7 +31,7 @@
   const TAG_ICON = { rpg: "shield", arcade: "gamepad", puzzle: "puzzle", horror: "ghost" };
 
   const USERNAME_KEY = "username";
-  const DEFAULT_USERNAME = "hry433";
+  const DEFAULT_USERNAME = "Player";
 
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -402,7 +402,7 @@
   // ---------- start ----------
   applyPrefs();
   go("games");
-  fetch("games.json", { cache: "no-cache" })
+  fetch("games.json?v=2", { cache: "no-cache" })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((d) => { state.games = Array.isArray(d.games) ? d.games : []; state.sel = state.games[0] ? state.games[0].id : null; refresh(); })
     .catch(() => { state.error = true; refresh(); });
