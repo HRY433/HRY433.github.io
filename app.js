@@ -4,13 +4,34 @@
   window.__HRY_BOOTED__ = true;
 
   const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCyTXXdIqs-F9jmf9kz5GtCMAohUoLLkW0",
-  authDomain: "hry433-launcher.firebaseapp.com",
-  projectId: "hry433-launcher",
-  storageBucket: "hry433-launcher.firebasestorage.app",
-  messagingSenderId: "352805718080",
-  appId: "1:352805718080:web:cd2fcf3537379958b9f7a5",
-  measurementId: "G-JC3C8NW1MF"
+    apiKey: "AIzaSyCyTXXdIqs-F9jmf9kz5GtCMAohUoLLkW0",
+    authDomain: "hry433-launcher.firebaseapp.com",
+    projectId: "hry433-launcher",
+    storageBucket: "hry433-launcher.firebasestorage.app",
+    messagingSenderId: "352805718080",
+    appId: "1:352805718080:web:cd2fcf3537379958b9f7a5",
+    measurementId: "G-JC3C8NW1MF"
+  };
+
+  // Preset images inside avatars/ folder (add your own files in avatars/ and list them here)
+  const AVATAR_PRESETS = [
+    { label: "Default Orb", src: "" },
+    { label: "Avatar 1 (avatars/avatar1.png)", src: "avatars/avatar1.png" },
+    { label: "Avatar 2 (avatars/avatar2.png)", src: "avatars/avatar2.png" }
+  ];
+
+  const KEY_LABELS = {
+    Tab: "TAB",
+    KeyW: "W",
+    KeyA: "A",
+    KeyS: "S",
+    KeyD: "D",
+    ArrowUp: "UP",
+    ArrowDown: "DOWN",
+    ArrowLeft: "LEFT",
+    ArrowRight: "RIGHT",
+    Enter: "ENTER",
+    Escape: "ESC"
   };
 
   const BLADES = [
@@ -26,9 +47,7 @@
     play:    '<path fill="currentColor" d="M8 5v14l11-7z"/>',
     star:    '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.6l6.1-.8z"/>',
     starfill:'<path fill="currentColor" d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.6l6.1-.8z"/>',
-    user:    '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
     clock:   '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    grid:    '<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>',
     globe:   '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   };
 
@@ -52,12 +71,13 @@
     downloaded: store.get("downloaded", []),
     saves: store.get("saves", {}),
     user: store.get("accountUser", "Player"),
+    avatar: store.get("avatar", ""),
     busyId: null,
     activeGame: null,
   };
 
   let db = null, auth = null, uid = null;
-  if (FIREBASE_CONFIG && window.firebase) {
+  if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && window.firebase) {
     const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
     auth = firebase.auth();
     db = firebase.firestore();
@@ -66,12 +86,15 @@
       if (u && u.email) {
         state.user = u.email.split("@")[0];
         store.set("accountUser", state.user);
-        const snap = await db.collection("users").doc(uid).get();
-        if (snap.exists) {
-          const data = snap.data();
-          if (data.saves) { state.saves = { ...state.saves, ...data.saves }; store.set("saves", state.saves); }
-          if (Array.isArray(data.downloaded)) { state.downloaded = data.downloaded; store.set("downloaded", state.downloaded); }
-        }
+        try {
+          const snap = await db.collection("users").doc(uid).get();
+          if (snap.exists) {
+            const data = snap.data();
+            if (data.saves) { state.saves = { ...state.saves, ...data.saves }; store.set("saves", state.saves); }
+            if (Array.isArray(data.downloaded)) { state.downloaded = data.downloaded; store.set("downloaded", state.downloaded); }
+            if (typeof data.avatar === "string") { state.avatar = data.avatar; store.set("avatar", state.avatar); }
+          }
+        } catch (_) {}
         refresh();
       }
     });
@@ -97,6 +120,16 @@
     return typeof val === "string" && val.trim().length > 0 && (
       val.includes("/") || val.startsWith(".") || val.startsWith("http") || val.startsWith("data:image/")
     );
+  }
+
+  function renderAvatarOrb() {
+    const orb = h("div", { class: "orb" });
+    if (isImageSrc(state.avatar)) {
+      const img = h("img", { src: state.avatar, alt: "Avatar" });
+      img.addEventListener("error", () => img.remove());
+      orb.append(img);
+    }
+    return orb;
   }
 
   function renderGameThumb(g) {
@@ -128,7 +161,7 @@
       const o = ac.createOscillator(), g = ac.createGain();
       o.type = "sine"; o.frequency.value = freq;
       g.gain.setValueToTime(0.06, ac.currentTime);
-      g.gain.exponentialRampToValueToTime(0.0001, ac.currentTime + dur);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
       o.connect(g); g.connect(ac.destination);
       o.start(); o.stop(ac.currentTime + dur);
     } catch (e) {}
@@ -148,21 +181,37 @@
   async function syncAccountData() {
     store.set("saves", state.saves);
     store.set("downloaded", state.downloaded);
+    store.set("avatar", state.avatar);
     if (db && uid) {
-      await db.collection("users").doc(uid).set({ saves: state.saves, downloaded: state.downloaded }, { merge: true });
+      try {
+        await db.collection("users").doc(uid).set({
+          saves: state.saves,
+          downloaded: state.downloaded,
+          avatar: state.avatar
+        }, { merge: true });
+      } catch (_) {}
     }
   }
 
+  // Caches game assets AND split archive parts (.part1..20) if present
   async function downloadGame(g) {
     if (!g || !g.url || state.busyId === g.id) return;
     state.busyId = g.id;
     refresh();
     try {
-      const assets = [g.url, g.icon, g.banner].filter(Boolean);
-      if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
-        navigator.serviceWorker.controller.postMessage({ type: "CACHE_GAME", urls: assets });
+      const baseDir = g.url.includes("/") ? g.url.slice(0, g.url.lastIndexOf("/") + 1) : "";
+      const urls = [g.url, g.icon, g.banner].filter(Boolean);
+      for (let i = 1; i <= 20; i++) {
+        urls.push(`${baseDir}src/resources.zip.part${i}`);
       }
-      await Promise.all(assets.map((u) => fetch(u, { cache: "reload" }).catch(() => null)));
+      if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: "CACHE_GAME", urls });
+      }
+      await Promise.all([
+        fetch(g.url, { cache: "reload" }).catch(() => null),
+        g.icon ? fetch(g.icon, { cache: "reload" }).catch(() => null) : null,
+        g.banner ? fetch(g.banner, { cache: "reload" }).catch(() => null) : null
+      ]);
       if (!isDownloaded(g.id)) state.downloaded = [...state.downloaded, g.id];
       await syncAccountData();
       tick(840, 0.09);
@@ -175,18 +224,37 @@
   async function removeGame(g) {
     if (!g) return;
     state.downloaded = state.downloaded.filter((x) => x !== g.id);
-    if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
-      navigator.serviceWorker.controller.postMessage({ type: "EVICT_GAME", urls: [g.url, g.icon, g.banner].filter(Boolean) });
-    }
     await syncAccountData();
     refresh();
   }
 
-  // ---------- embedded player & touch overlay ----------
+  // ---------- embedded player & per-game touch overlay ----------
   const playerEl = document.getElementById("player");
   const pFrame = document.getElementById("pFrame");
   const pTitle = document.getElementById("pTitle");
   const touchPad = document.getElementById("touchPad");
+
+  function buildTouchButtonsForGame(g) {
+    touchPad.replaceChildren();
+    const keys = Array.isArray(g.touchKeys) ? g.touchKeys : [];
+    if (!state.touchAll || !keys.length) {
+      touchPad.hidden = true;
+      return;
+    }
+    keys.forEach((code) => {
+      const label = KEY_LABELS[code] || code;
+      const btn = h("button", { type: "button", "data-code": code }, label);
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        sendKey(code, "keydown");
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => {
+        btn.addEventListener(ev, () => sendKey(code, "keyup"));
+      });
+      touchPad.append(btn);
+    });
+    touchPad.hidden = false;
+  }
 
   function openGame(g) {
     if (!g || !g.url) return;
@@ -196,40 +264,54 @@
     tick(780, 0.09);
     pTitle.textContent = g.title;
     pFrame.src = g.url;
-    touchPad.hidden = !state.touchAll;
+    buildTouchButtonsForGame(g);
     playerEl.hidden = false;
   }
+
+  pFrame.addEventListener("load", () => {
+    try {
+      // Hide duplicate in-game touch overlay if launcher's touch overlay is active
+      if (state.touchAll && pFrame.contentDocument) {
+        const dup = pFrame.contentDocument.getElementById("fnaf-touch-overlay");
+        if (dup) dup.style.display = "none";
+      }
+    } catch (_) {}
+  });
 
   function closeGame() {
     playerEl.hidden = true;
     pFrame.src = "about:blank";
+    touchPad.hidden = true;
     state.activeGame = null;
     refresh();
   }
 
-  function sendGameKey(key, type) {
-    const codeMap = { ArrowUp: "ArrowUp", ArrowDown: "ArrowDown", ArrowLeft: "ArrowLeft", ArrowRight: "ArrowRight", Enter: "Enter", Escape: "Escape" };
-    const evInit = { key, code: codeMap[key] || key, bubbles: true, cancelable: true };
+  function sendKey(code, type) {
+    const keyVal = code === "Tab" ? "Tab" : code.startsWith("Key") ? code.slice(3).toLowerCase() : code;
+    const init = { key: keyVal, code, bubbles: true, cancelable: true };
     try {
-      if (pFrame.contentWindow) pFrame.contentWindow.dispatchEvent(new KeyboardEvent(type, evInit));
-    } catch (e) {}
-    window.dispatchEvent(new KeyboardEvent(type, evInit));
+      if (pFrame.contentWindow) pFrame.contentWindow.dispatchEvent(new KeyboardEvent(type, init));
+    } catch (_) {}
+    window.dispatchEvent(new KeyboardEvent(type, init));
   }
 
   document.getElementById("pBack").addEventListener("click", closeGame);
-  document.getElementById("pTouchToggle").addEventListener("click", () => { touchPad.hidden = !touchPad.hidden; });
+  document.getElementById("pTouchToggle").addEventListener("click", () => {
+    if (!state.activeGame) return;
+    if (touchPad.hidden) {
+      const fallbackKeys = (state.activeGame.touchKeys && state.activeGame.touchKeys.length)
+        ? state.activeGame.touchKeys
+        : ["Tab"];
+      buildTouchButtonsForGame({ ...state.activeGame, touchKeys: fallbackKeys });
+      touchPad.hidden = false;
+    } else {
+      touchPad.hidden = true;
+    }
+  });
   document.getElementById("pFull").addEventListener("click", () => {
     if (playerEl.requestFullscreen) playerEl.requestFullscreen().catch(() => {});
   });
-  touchPad.querySelectorAll("button[data-key]").forEach((btn) => {
-    const key = btn.dataset.key;
-    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); sendGameKey(key, "keydown"); });
-    ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => {
-      btn.addEventListener(ev, () => sendGameKey(key, "keyup"));
-    });
-  });
 
-  // Listen for optional save messages from games: window.parent.postMessage({ type: "HRY_SAVE", gameId, data }, "*")
   window.addEventListener("message", async (e) => {
     const msg = e.data;
     if (msg && msg.type === "HRY_SAVE" && msg.gameId) {
@@ -238,7 +320,7 @@
     }
   });
 
-  // ---------- blades skeleton (no blade icons) ----------
+  // ---------- blades ----------
   const root = document.getElementById("blades");
   const dash = document.getElementById("dash");
   root.replaceChildren();
@@ -289,8 +371,7 @@
       const row = h("button", { class: "row" + (g === cur ? " sel" : ""), type: "button", role: "option", "aria-selected": String(g === cur) },
         renderGameThumb(g),
         h("span", { class: "nm" }, g.title),
-        isFav(g.id) ? icon("starfill", "fv") : null,
-        h("span", { class: "tg" }, mode === "market" ? (dl ? "Downloaded" : "Free") : (g.tag || "")));
+        h("span", { class: "tg" }, mode === "market" ? (dl ? "INSTALLED" : "FREE") : (g.tag || "")));
       row.addEventListener("click", () => { state.sel = g.id; tick(520, 0.05); refresh(); });
       listEl.append(row);
     });
@@ -301,7 +382,7 @@
 
     if (mode === "market") {
       const dlBtn = h("button", { class: "btn", type: "button", disabled: busy },
-        busy ? "Downloading..." : (dlCur ? "Downloaded (Re-sync)" : "Download to Device"));
+        busy ? "Caching..." : (dlCur ? "Installed (Re-cache)" : "Download to Library"));
       dlBtn.addEventListener("click", () => downloadGame(cur));
       actions.append(dlBtn);
       if (dlCur) {
@@ -328,26 +409,22 @@
     fav.addEventListener("click", () => toggleFav(cur.id));
     actions.append(fav);
 
-    const saveInfo = state.saves[cur.id]
-      ? h("p", { class: "note" }, icon("clock"), "Account save synced: " + new Date(state.saves[cur.id].updatedAt).toLocaleString())
-      : null;
-
     const detail = h("aside", { class: "detail" },
       renderGameCover(cur),
       h("h2", {}, cur.title),
       cur.by ? h("p", { class: "by" }, cur.by) : null,
       h("div", { class: "chips" },
         cur.tag ? h("span", { class: "chip" }, cur.tag) : null,
-        h("span", { class: "chip" }, icon("globe"), dlCur ? "Cached on device" : "Not downloaded")),
+        h("span", { class: "chip" }, icon("globe"), dlCur ? "In Library" : "Not in Library"),
+        (cur.touchKeys && cur.touchKeys.length) ? h("span", { class: "chip" }, "Keys: " + cur.touchKeys.map(k => KEY_LABELS[k] || k).join(", ")) : null),
       cur.description ? h("p", { class: "desc" }, cur.description) : null,
-      actions,
-      saveInfo);
+      actions);
 
     return h("div", { class: "games" }, listEl, detail);
   }
 
   function head(b) {
-    return h("div", { class: "head" }, h("span", { class: "hi" }, b.title), h("span", { class: "clock" }, clockText()));
+    return h("div", { class: "head" }, h("span", {}, b.title), h("span", { class: "clock" }, clockText()));
   }
 
   function foot(id) {
@@ -376,10 +453,10 @@
 
   async function signInOrCreate(username, code) {
     const cleanUser = String(username || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
-    if (!cleanUser || !code || code.length < 6) return "Enter a username (letters/numbers) and a 6+ char code.";
+    if (!cleanUser || !code || code.length < 6) return "Enter a username and a 6+ char code.";
     state.user = cleanUser;
     store.set("accountUser", cleanUser);
-    if (!auth) return "Saved locally on this device (add FIREBASE_CONFIG in app.js for cloud accounts & saves).";
+    if (!auth) return "Saved locally on this device.";
     const email = `${cleanUser}@hry433.local`;
     try {
       await auth.signInWithEmailAndPassword(email, code);
@@ -388,7 +465,9 @@
       if (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") {
         try {
           await auth.createUserWithEmailAndPassword(email, code);
-          await db.collection("users").doc(auth.currentUser.uid).set({ username: cleanUser, saves: state.saves, downloaded: state.downloaded }, { merge: true });
+          await db.collection("users").doc(auth.currentUser.uid).set({
+            username: cleanUser, saves: state.saves, downloaded: state.downloaded, avatar: state.avatar
+          }, { merge: true });
           return `Created account for ${cleanUser}.`;
         } catch (e2) { return e2.message; }
       }
@@ -401,18 +480,24 @@
     let body;
 
     if (id === "market") {
-      body = h("div", { class: "body" },
-        gamesView(state.games, "No games listed in games.json.", "market"));
+      const banner = h("div", { class: "market-banner" },
+        h("div", {},
+          h("strong", {}, "HRY ARCADE MARKETPLACE"),
+          h("small", {}, "Download games to add them to your Games library and cache files on this device.")
+        ),
+        h("span", { class: "chip" }, `${state.downloaded.length} / ${state.games.length} Installed`)
+      );
+      body = h("div", { class: "body" }, banner, gamesView(state.games, "No games listed in games.json.", "market"));
     } else if (id === "games") {
       const lib = poolForBlade("games");
       const profile = h("div", { class: "profile" },
-        h("div", { class: "orb" }),
+        renderAvatarOrb(),
         h("div", { class: "pi" },
           h("input", {
             class: "name-input", type: "text", maxlength: "24", value: state.user,
             "aria-label": "Player name"
           }),
-          h("span", {}, `${lib.length} downloaded in library · ${uid ? "Cloud synced" : "Local profile"}`)
+          h("span", {}, `${lib.length} in library · ${uid ? "Cloud synced" : "Local profile"}`)
         )
       );
       profile.querySelector(".name-input").addEventListener("change", (e) => {
@@ -449,12 +534,39 @@
         refresh();
       });
 
+      const selectEl = h("select", { "aria-label": "Choose avatar from avatars folder" },
+        ...AVATAR_PRESETS.map((p) => {
+          const opt = h("option", { value: p.src, selected: state.avatar === p.src }, p.label);
+          return opt;
+        })
+      );
+      selectEl.addEventListener("change", async () => {
+        state.avatar = selectEl.value;
+        await syncAccountData();
+        refresh();
+      });
+
+      const uploadIn = h("input", { type: "file", accept: "image/*" });
+      uploadIn.addEventListener("change", () => {
+        const file = uploadIn.files && uploadIn.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          state.avatar = String(reader.result || "");
+          await syncAccountData();
+          refresh();
+        };
+        reader.readAsDataURL(file);
+      });
+
       body = h("div", { class: "body" },
+        h("div", { class: "sec-box" }, "Avatar"),
+        h("div", { class: "avatar-box" }, renderAvatarOrb(), selectEl, uploadIn),
         h("div", { class: "sec-box" }, "Account & Cloud Saves"),
         h("div", { class: "acc-card" }, uIn, cIn, goAcc),
         status,
-        h("div", { class: "sec-box" }, "Display & Controls"),
-        toggle("Enable touch screen overlay for all games", "Show on-screen D-pad & buttons when playing embedded games", "touchAll"),
+        h("div", { class: "sec-box" }, "Display & Touch Controls"),
+        toggle("Enable touch screen overlay for all games", "Only shows keys configured per game (like TAB for FNaF World)", "touchAll"),
         toggle("Menu sounds", "Small clicks when you move around", "sound"),
         toggle("Reduce motion", "Turn off sliding and background movement", "reduce"));
     }
@@ -491,7 +603,7 @@
 
   applyPrefs();
   go("games");
-  fetch("games.json?v=3", { cache: "no-cache" })
+  fetch("games.json?v=4", { cache: "no-cache" })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((d) => {
       state.games = Array.isArray(d.games) ? d.games : [];
