@@ -411,7 +411,7 @@
     document.title = gametitle;
     document.head.appendChild(script);
 } catch (err) {
-    document.getElementById("stage").innerHTML = "ERROR LOADING ARCHIVE...";
+    document.getElementById("stage").innerHTML = "ERROR: " + (err && err.message ? err.message : "LOADING ARCHIVE...");
     console.error(err);
 }
         };

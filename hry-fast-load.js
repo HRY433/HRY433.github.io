@@ -11,8 +11,10 @@
           const idx = nextIndex++;
           const part = parts[idx];
           const res = await fetch(part);
-          if (!res.ok) throw new Error(`Failed (${res.status}) loading ${part}`);
-          results[idx] = await res.arrayBuffer();
+          if (!res.ok) throw new Error(`HTTP ${res.status} on ${part}`);
+          const buf = await res.arrayBuffer();
+          if (!buf.byteLength) throw new Error(`Empty file: ${part}`);
+          results[idx] = buf;
           completed++;
           if (onProgress) onProgress(completed, parts.length);
         }
@@ -21,7 +23,8 @@
       const workers = Array.from({ length: Math.min(concurrency, parts.length) }, worker);
       await Promise.all(workers);
 
-      const mergedBlob = new Blob(results);
+      const mergedBlob = new Blob(results, { type: "application/zip" });
+      if (!mergedBlob.size) throw new Error("Merged archive is empty");
       return URL.createObjectURL(mergedBlob);
     },
 
