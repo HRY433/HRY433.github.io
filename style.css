@@ -59,7 +59,6 @@ svg.i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColo
 .blade.left .tab .lbl span { transform: rotate(180deg); }
 .blade.active .tab { display: none; }
 
-/* Textured 2005 dashboard panel with top/bottom bevel bands and wave texture */
 .panel {
   --pl: 0px; --pr: 0px;
   position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; color: #fff;
@@ -224,6 +223,7 @@ svg.i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColo
   min-height: 50px; padding: 0 22px; border-radius: 25px; font-size: 18px; font-weight: 700; color: #1d2d1b; text-shadow: none;
   background: linear-gradient(180deg, #ffffff, #d9e6d4); box-shadow: 0 3px 8px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.95);
 }
+.btn:disabled { opacity: .6; cursor: default; }
 .btn.sec { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.45); box-shadow: none; }
 .btn.sq { padding: 0 16px; }
 .btn.sq[aria-pressed="true"] svg.i { color: #ffd633; }
@@ -258,7 +258,6 @@ svg.i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColo
   border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.94); color: #16202a;
 }
 
-/* ---------- embedded player & per-game touch overlay ---------- */
 .player { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: #0c0f13; }
 .player[hidden] { display: none; }
 .player-bar {

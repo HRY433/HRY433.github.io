@@ -13,6 +13,10 @@
     measurementId: "G-JC3C8NW1MF"
   };
 
+  // Keep synced avatars well under Firestore's 1 MiB-per-document limit.
+  const AVATAR_MAX_DIM = 160;
+  const AVATAR_JPEG_QUALITY = 0.82;
+
   // Preset images inside avatars/ folder (add your own files in avatars/ and list them here)
   const AVATAR_PRESETS = [
     { label: "Default Orb", src: "" },
@@ -78,7 +82,7 @@
 
   let db = null, auth = null, uid = null;
   if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && window.firebase) {
-    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+    firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
     auth = firebase.auth();
     db = firebase.firestore();
     auth.onAuthStateChanged(async (u) => {
@@ -122,6 +126,30 @@
     );
   }
 
+  // Shrinks an uploaded image to a small square JPEG data URL so a synced avatar
+  // can never blow Firestore's 1 MiB-per-document limit (a plain phone photo easily would).
+  function resizeImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(reader.error || new Error("Could not read file"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Could not decode image"));
+        img.onload = () => {
+          const side = Math.min(img.naturalWidth, img.naturalHeight) || 1;
+          const sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
+          const canvas = document.createElement("canvas");
+          canvas.width = AVATAR_MAX_DIM; canvas.height = AVATAR_MAX_DIM;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, AVATAR_MAX_DIM, AVATAR_MAX_DIM);
+          resolve(canvas.toDataURL("image/jpeg", AVATAR_JPEG_QUALITY));
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function renderAvatarOrb() {
     const orb = h("div", { class: "orb" });
     if (isImageSrc(state.avatar)) {
@@ -160,7 +188,7 @@
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       const o = ac.createOscillator(), g = ac.createGain();
       o.type = "sine"; o.frequency.value = freq;
-      g.gain.setValueToTime(0.06, ac.currentTime);
+      g.gain.setValueAtTime(0.06, ac.currentTime);
       g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
       o.connect(g); g.connect(ac.destination);
       o.start(); o.stop(ac.currentTime + dur);
@@ -546,22 +574,25 @@
         refresh();
       });
 
+      const avatarStatus = h("span", { class: "note" });
       const uploadIn = h("input", { type: "file", accept: "image/*" });
-      uploadIn.addEventListener("change", () => {
+      uploadIn.addEventListener("change", async () => {
         const file = uploadIn.files && uploadIn.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async () => {
-          state.avatar = String(reader.result || "");
+        avatarStatus.textContent = "Resizing...";
+        try {
+          state.avatar = await resizeImageFile(file);
           await syncAccountData();
+          avatarStatus.textContent = "";
           refresh();
-        };
-        reader.readAsDataURL(file);
+        } catch (err) {
+          avatarStatus.textContent = "Couldn't use that image.";
+        }
       });
 
       body = h("div", { class: "body" },
         h("div", { class: "sec-box" }, "Avatar"),
-        h("div", { class: "avatar-box" }, renderAvatarOrb(), selectEl, uploadIn),
+        h("div", { class: "avatar-box" }, renderAvatarOrb(), selectEl, uploadIn, avatarStatus),
         h("div", { class: "sec-box" }, "Account & Cloud Saves"),
         h("div", { class: "acc-card" }, uIn, cIn, goAcc),
         status,
@@ -582,13 +613,13 @@
     state.blade = id;
     const idx = BLADES.findIndex((b) => b.id === id);
     BLADES.forEach((b, i) => {
-  const { blade } = els[b.id];
-  blade.classList.toggle("active", i === idx);
-  blade.classList.toggle("left", i < idx);
-  blade.classList.toggle("right", i > idx);
-  blade.classList.toggle("adj-active", Math.abs(i - idx) === 1);
-  blade.style.zIndex = i < idx ? String(20 - i) : i > idx ? String(10 + i) : "1";
-});
+      const { blade } = els[b.id];
+      blade.classList.toggle("active", i === idx);
+      blade.classList.toggle("left", i < idx);
+      blade.classList.toggle("right", i > idx);
+      blade.classList.toggle("adj-active", Math.abs(i - idx) === 1);
+      blade.style.zIndex = i < idx ? String(20 - i) : i > idx ? String(10 + i) : "1";
+    });
     dash.dataset.blade = id;
     build(id);
     if (changed) tick(440, 0.08);
