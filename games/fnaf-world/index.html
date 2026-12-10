@@ -372,13 +372,12 @@
             }
 
             try {
-                updateProgress("LOCATING ARCHIVE...", 5);
+                updateProgress("Whats in the box...", 5);
                 const mergedUrl = await window.HRYFastLoad.fetchPartsParallel(
                     getParts("src/resources.zip", 1, parts),
                     4,
-                    (loaded, total) => {
-                        const pct = total ? Math.floor((loaded / total) * 50) : 25;
-                        updateProgress("RETURNING GEARS...", pct);
+                    (doneParts, totalParts) => {
+                        updateProgress("Animatronica?", Math.floor((doneParts / totalParts) * 50));
                     }
                 );
 

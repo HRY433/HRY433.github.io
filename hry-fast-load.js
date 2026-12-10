@@ -2,19 +2,29 @@
   "use strict";
   window.HRYFastLoad = {
     async fetchPartsParallel(parts, concurrency = 4, onProgress) {
-      const sizes = await Promise.all(
-        parts.map(async (part) => {
+      const results = new Array(parts.length);
+      let completed = 0;
+      let nextIndex = 0;
+
+      async function worker() {
+        while (nextIndex < parts.length) {
+          const idx = nextIndex++;
+          const part = parts[idx];
           const res = await fetch(part);
-          if (!res.ok) throw new Error("Missing part: " + part);
-          const buf = await res.arrayBuffer();
-          return buf;
-        })
-      );
-      const total = sizes.reduce((sum, b) => sum + b.byteLength, 0);
-      if (onProgress) onProgress(total, total);
-      const mergedBlob = new Blob(sizes);
+          if (!res.ok) throw new Error(`Failed (${res.status}) loading ${part}`);
+          results[idx] = await res.arrayBuffer();
+          completed++;
+          if (onProgress) onProgress(completed, parts.length);
+        }
+      }
+
+      const workers = Array.from({ length: Math.min(concurrency, parts.length) }, worker);
+      await Promise.all(workers);
+
+      const mergedBlob = new Blob(results);
       return URL.createObjectURL(mergedBlob);
     },
+
     async extractZipYielding(arrayBuffer, onFile) {
       if (!window.JSZip) throw new Error("JSZip not loaded");
       const zip = await window.JSZip.loadAsync(arrayBuffer);
@@ -25,7 +35,7 @@
         const blob = await zip.files[name].async("blob");
         map.set(name.split("/").pop(), URL.createObjectURL(blob));
         if (onFile) onFile(i + 1, names.length);
-        if (i % 15 === 14) await new Promise((r) => setTimeout(r, 0));
+        if (i % 20 === 19) await new Promise((r) => setTimeout(r, 0));
       }
       return map;
     }

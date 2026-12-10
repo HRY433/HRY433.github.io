@@ -235,13 +235,12 @@
             }
 
             try {
-                updateProgress("LOCATING ARCHIVE...", 5);
+                updateProgress("Freddy Doesn't Wait", 5);
                 const mergedUrl = await window.HRYFastLoad.fetchPartsParallel(
                     getParts("src/resources.zip", 1, parts),
                     4,
-                    (loaded, total) => {
-                        const pct = total ? Math.floor((loaded / total) * 50) : 25;
-                        updateProgress("RETURNING GEARS...", pct);
+                    (doneParts, totalParts) => {
+                        updateProgress("Created By Scott Cawthon!", Math.floor((doneParts / totalParts) * 50));
                     }
                 );
 
