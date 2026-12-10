@@ -235,45 +235,48 @@
             }
 
             try {
-                updateProgress("Freddy Doesn't Wait", 5);
-                const mergedUrl = await window.HRYFastLoad.fetchPartsParallel(
-                    getParts("src/resources.zip", 1, parts),
-                    4,
-                    (doneParts, totalParts) => {
-                        updateProgress("Created By Scott Cawthon!", Math.floor((doneParts / totalParts) * 50));
-                    }
-                );
+    updateProgress("LOCATING ARCHIVE...", 5);
+    const mergedUrl = await window.HRYFastLoad.fetchPartsParallel(
+        getParts("src/resources.zip", 1, parts),
+        4,
+        (doneParts, totalParts) => {
+            updateProgress("RETURNING GEARS...", Math.floor((doneParts / totalParts) * 50));
+        }
+    );
 
-                const originalFetch = window.fetch;
-                window.fetch = async function (url, ...args) {
-                    if (typeof url === "string" && url.endsWith("resources.zip")) {
-                        return originalFetch(mergedUrl, ...args);
-                    }
-                    return originalFetch(url, ...args);
-                };
+    const baseFetch = window.fetch.bind(window);
+    window.fetch = async function (input, init) {
+        const targetUrl = typeof input === "string" ? input : (input && input.url) || "";
+        if (targetUrl.endsWith("resources.zip")) {
+            return baseFetch(mergedUrl, init);
+        }
+        return baseFetch(input, init);
+    };
 
-                const zipRes = await originalFetch("resources.zip");
-                const zipBuf = await zipRes.arrayBuffer();
-                map = await window.HRYFastLoad.extractZipYielding(zipBuf, (done, totalFiles) => {
-                    const pct = 50 + Math.floor((done / totalFiles) * 50);
-                    updateProgress("BOOTING UP ARCHIVE...", pct);
-                });
+    const zipRes = await baseFetch(mergedUrl);
+    if (!zipRes.ok) throw new Error("Failed to read merged archive");
+    const zipBuf = await zipRes.arrayBuffer();
 
-                await intercept();
+    map = await window.HRYFastLoad.extractZipYielding(zipBuf, (done, totalFiles) => {
+        const pct = 50 + Math.floor((done / totalFiles) * 50);
+        updateProgress("BOOTING UP ARCHIVE...", pct);
+    });
 
-                const script = document.createElement("script");
-                script.src = "src/Runtime.js";
-                script.onload = () => {
-                    new Runtime("MMFCanvas", runtimecanvas);
-                };
-                document.getElementById("MMFCanvas").style.display = "block";
-                document.getElementById("selection").style.display = "none";
-                document.title = gametitle;
-                document.head.appendChild(script);
-            } catch (err) {
-                document.getElementById("stage").innerHTML = "ERROR LOADING ARCHIVE...";
-                console.error(err);
-            }
+    await intercept();
+
+    const script = document.createElement("script");
+    script.src = "src/Runtime.js";
+    script.onload = () => {
+        new Runtime("MMFCanvas", runtimecanvas);
+    };
+    document.getElementById("MMFCanvas").style.display = "block";
+    document.getElementById("selection").style.display = "none";
+    document.title = gametitle;
+    document.head.appendChild(script);
+} catch (err) {
+    document.getElementById("stage").innerHTML = "ERROR LOADING ARCHIVE...";
+    console.error(err);
+}
         };
     </script>
 </body>
