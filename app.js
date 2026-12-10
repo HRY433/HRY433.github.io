@@ -3,18 +3,25 @@
   if (window.__HRY_BOOTED__) return;
   window.__HRY_BOOTED__ = true;
 
+  const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCyTXXdIqs-F9jmf9kz5GtCMAohUoLLkW0",
+  authDomain: "hry433-launcher.firebaseapp.com",
+  projectId: "hry433-launcher",
+  storageBucket: "hry433-launcher.firebasestorage.app",
+  messagingSenderId: "352805718080",
+  appId: "1:352805718080:web:cd2fcf3537379958b9f7a5",
+  measurementId: "G-JC3C8NW1MF"
+  };
+
   const BLADES = [
-    { id: "about",    label: "about",    title: "About",    dot: "#f6ad3e", icon: "info" },
-    { id: "search",   label: "search",   title: "Search",   dot: "#4aa9ee", icon: "search" },
-    { id: "games",    label: "games",    title: "Games",    dot: "#66c944", icon: "gamepad" },
-    { id: "settings", label: "settings", title: "Settings", dot: "#aab2bb", icon: "gear" },
+    { id: "market",   label: "marketplace", title: "Marketplace" },
+    { id: "games",    label: "games",       title: "Games" },
+    { id: "search",   label: "search",      title: "Search" },
+    { id: "settings", label: "settings",    title: "Settings" },
   ];
 
-  // Simple line icons (24x24). Game icons can be picked by name or image URL/path in games.json.
   const ICONS = {
     gamepad: '<path d="M7 6h10a4 4 0 0 1 4 4v3.5a3.5 3.5 0 0 1-6 2.5l-1-1.2h-4L9 16a3.5 3.5 0 0 1-6-2.5V10a4 4 0 0 1 4-4z"/><path d="M7.5 10.5h4M9.5 8.5v4"/><circle cx="15.5" cy="10" r=".8"/><circle cx="17.5" cy="12" r=".8"/>',
-    search:  '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
-    gear:    '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
     info:    '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".7"/>',
     play:    '<path fill="currentColor" d="M8 5v14l11-7z"/>',
     star:    '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.6l6.1-.8z"/>',
@@ -22,37 +29,13 @@
     user:    '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
     clock:   '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     grid:    '<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>',
-    shield:  '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v8M8.5 11.5h7"/>',
-    ghost:   '<path d="M5 20V10a7 7 0 0 1 14 0v10l-2.3-2-2.4 2-2.3-2-2.3 2-2.4-2z"/><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/>',
-    puzzle:  '<path d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4h2a2 2 0 1 0 0-4H6V6h4z"/>',
-    speaker: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
-    pulse:   '<path d="M3 12h5l2-6 4 12 2-6h5"/>',
     globe:   '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
-    heart:   '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   };
-  const TAG_ICON = { rpg: "shield", arcade: "gamepad", puzzle: "puzzle", horror: "ghost" };
-
-  const USERNAME_KEY = "username";
-  const DEFAULT_USERNAME = "Player";
 
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   };
-
-  function getUsername() {
-    const saved = store.get(USERNAME_KEY, DEFAULT_USERNAME);
-    return typeof saved === "string" && saved.trim() ? saved.trim() : DEFAULT_USERNAME;
-  }
-
-  function setUsername(next) {
-    const clean = String(next || "").trim().slice(0, 24) || DEFAULT_USERNAME;
-    store.set(USERNAME_KEY, clean);
-    return clean;
-  }
-
-  // Expose username helper globally so future modules (like chat) can read it cleanly
-  window.HRYUser = { getUsername, setUsername };
 
   const state = {
     blade: "games",
@@ -63,11 +46,37 @@
     error: false,
     sound: store.get("sound", false),
     reduce: store.get("reduce", false),
+    touchAll: store.get("touchAll", false),
     fav: store.get("fav", []),
     played: store.get("played", {}),
+    downloaded: store.get("downloaded", []),
+    saves: store.get("saves", {}),
+    user: store.get("accountUser", "Player"),
+    busyId: null,
+    activeGame: null,
   };
 
-  // ---------- helpers ----------
+  let db = null, auth = null, uid = null;
+  if (FIREBASE_CONFIG && window.firebase) {
+    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    auth.onAuthStateChanged(async (u) => {
+      uid = u ? u.uid : null;
+      if (u && u.email) {
+        state.user = u.email.split("@")[0];
+        store.set("accountUser", state.user);
+        const snap = await db.collection("users").doc(uid).get();
+        if (snap.exists) {
+          const data = snap.data();
+          if (data.saves) { state.saves = { ...state.saves, ...data.saves }; store.set("saves", state.saves); }
+          if (Array.isArray(data.downloaded)) { state.downloaded = data.downloaded; store.set("downloaded", state.downloaded); }
+        }
+        refresh();
+      }
+    });
+  }
+
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -90,30 +99,24 @@
     );
   }
 
-  const fallbackIconName = (g) => (g.icon && ICONS[g.icon]) ? g.icon : (TAG_ICON[(g.tag || "").toLowerCase()] || "gamepad");
-
   function renderGameThumb(g) {
     const wrap = h("span", { class: "thumb" });
     if (isImageSrc(g.icon)) {
       const img = h("img", { src: g.icon, alt: "" });
-      img.addEventListener("error", () => wrap.replaceChildren(icon(fallbackIconName(g))));
+      img.addEventListener("error", () => wrap.replaceChildren(icon("gamepad")));
       wrap.append(img);
-    } else {
-      wrap.append(icon(fallbackIconName(g)));
-    }
+    } else wrap.append(icon("gamepad"));
     return wrap;
   }
 
   function renderGameCover(g) {
     const wrap = h("div", { class: "cover" });
-    const bannerSrc = g.banner || g.cover;
-    if (isImageSrc(bannerSrc)) {
-      const img = h("img", { src: bannerSrc, alt: "" });
-      img.addEventListener("error", () => wrap.replaceChildren(icon(fallbackIconName(g))));
+    const src = g.banner || g.cover;
+    if (isImageSrc(src)) {
+      const img = h("img", { src, alt: "" });
+      img.addEventListener("error", () => wrap.replaceChildren(icon("gamepad")));
       wrap.append(img);
-    } else {
-      wrap.append(icon(fallbackIconName(g)));
-    }
+    } else wrap.append(icon("gamepad"));
     return wrap;
   }
 
@@ -124,8 +127,8 @@
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       const o = ac.createOscillator(), g = ac.createGain();
       o.type = "sine"; o.frequency.value = freq;
-      g.gain.setValueAtTime(0.06, ac.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+      g.gain.setValueToTime(0.06, ac.currentTime);
+      g.gain.exponentialRampToValueToTime(0.0001, ac.currentTime + dur);
       o.connect(g); g.connect(ac.destination);
       o.start(); o.stop(ac.currentTime + dur);
     } catch (e) {}
@@ -133,6 +136,7 @@
 
   const clockText = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   const isFav = (id) => state.fav.includes(id);
+  const isDownloaded = (id) => state.downloaded.includes(id);
 
   function toggleFav(id) {
     state.fav = isFav(id) ? state.fav.filter((x) => x !== id) : [...state.fav, id];
@@ -140,9 +144,101 @@
     tick(isFav(id) ? 820 : 480, 0.07);
     refresh();
   }
-  function markPlayed(id) { state.played[id] = Date.now(); store.set("played", state.played); }
 
-  // ---------- skeleton ----------
+  async function syncAccountData() {
+    store.set("saves", state.saves);
+    store.set("downloaded", state.downloaded);
+    if (db && uid) {
+      await db.collection("users").doc(uid).set({ saves: state.saves, downloaded: state.downloaded }, { merge: true });
+    }
+  }
+
+  async function downloadGame(g) {
+    if (!g || !g.url || state.busyId === g.id) return;
+    state.busyId = g.id;
+    refresh();
+    try {
+      const assets = [g.url, g.icon, g.banner].filter(Boolean);
+      if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: "CACHE_GAME", urls: assets });
+      }
+      await Promise.all(assets.map((u) => fetch(u, { cache: "reload" }).catch(() => null)));
+      if (!isDownloaded(g.id)) state.downloaded = [...state.downloaded, g.id];
+      await syncAccountData();
+      tick(840, 0.09);
+    } finally {
+      state.busyId = null;
+      refresh();
+    }
+  }
+
+  async function removeGame(g) {
+    if (!g) return;
+    state.downloaded = state.downloaded.filter((x) => x !== g.id);
+    if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({ type: "EVICT_GAME", urls: [g.url, g.icon, g.banner].filter(Boolean) });
+    }
+    await syncAccountData();
+    refresh();
+  }
+
+  // ---------- embedded player & touch overlay ----------
+  const playerEl = document.getElementById("player");
+  const pFrame = document.getElementById("pFrame");
+  const pTitle = document.getElementById("pTitle");
+  const touchPad = document.getElementById("touchPad");
+
+  function openGame(g) {
+    if (!g || !g.url) return;
+    state.activeGame = g;
+    state.played[g.id] = Date.now();
+    store.set("played", state.played);
+    tick(780, 0.09);
+    pTitle.textContent = g.title;
+    pFrame.src = g.url;
+    touchPad.hidden = !state.touchAll;
+    playerEl.hidden = false;
+  }
+
+  function closeGame() {
+    playerEl.hidden = true;
+    pFrame.src = "about:blank";
+    state.activeGame = null;
+    refresh();
+  }
+
+  function sendGameKey(key, type) {
+    const codeMap = { ArrowUp: "ArrowUp", ArrowDown: "ArrowDown", ArrowLeft: "ArrowLeft", ArrowRight: "ArrowRight", Enter: "Enter", Escape: "Escape" };
+    const evInit = { key, code: codeMap[key] || key, bubbles: true, cancelable: true };
+    try {
+      if (pFrame.contentWindow) pFrame.contentWindow.dispatchEvent(new KeyboardEvent(type, evInit));
+    } catch (e) {}
+    window.dispatchEvent(new KeyboardEvent(type, evInit));
+  }
+
+  document.getElementById("pBack").addEventListener("click", closeGame);
+  document.getElementById("pTouchToggle").addEventListener("click", () => { touchPad.hidden = !touchPad.hidden; });
+  document.getElementById("pFull").addEventListener("click", () => {
+    if (playerEl.requestFullscreen) playerEl.requestFullscreen().catch(() => {});
+  });
+  touchPad.querySelectorAll("button[data-key]").forEach((btn) => {
+    const key = btn.dataset.key;
+    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); sendGameKey(key, "keydown"); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => {
+      btn.addEventListener(ev, () => sendGameKey(key, "keyup"));
+    });
+  });
+
+  // Listen for optional save messages from games: window.parent.postMessage({ type: "HRY_SAVE", gameId, data }, "*")
+  window.addEventListener("message", async (e) => {
+    const msg = e.data;
+    if (msg && msg.type === "HRY_SAVE" && msg.gameId) {
+      state.saves[msg.gameId] = { updatedAt: Date.now(), payload: msg.data };
+      await syncAccountData();
+    }
+  });
+
+  // ---------- blades skeleton (no blade icons) ----------
   const root = document.getElementById("blades");
   const dash = document.getElementById("dash");
   root.replaceChildren();
@@ -150,8 +246,7 @@
 
   BLADES.forEach((b) => {
     const blade = h("section", { class: "blade", "data-id": b.id });
-    const tab = h("button", { class: "tab", type: "button", "aria-label": b.title, style: `--dot:${b.dot}` },
-      h("span", { class: "ico" }, icon(b.icon)),
+    const tab = h("button", { class: "tab", type: "button", "aria-label": b.title },
       h("span", { class: "lbl" }, h("span", {}, b.label)));
     tab.addEventListener("click", () => go(b.id));
     const panel = h("div", { class: "panel" });
@@ -160,92 +255,114 @@
     els[b.id] = { blade, tab, panel };
   });
 
-  // ---------- views ----------
   function badge(letter) { return h("span", { class: `bb ${letter.toLowerCase()}`, "aria-hidden": "true" }, letter); }
-
-  function hint(letter, text, onClick, extra) {
-    const b = h("button", { class: "hint", type: "button", ...(extra || {}) }, badge(letter), text);
+  function hint(letter, text, onClick) {
+    const b = h("button", { class: "hint", type: "button" }, badge(letter), text);
     b.addEventListener("click", onClick);
     return b;
   }
 
-  function visibleGames() {
-    const q = state.query.trim().toLowerCase();
-    return q ? state.games.filter((g) => (g.title + " " + (g.tag || "")).toLowerCase().includes(q)) : state.games;
+  function poolForBlade(id) {
+    if (id === "market") return state.games;
+    const lib = state.games.filter((g) => isDownloaded(g.id));
+    if (state.filter === "fav") return lib.filter((g) => isFav(g.id));
+    if (state.filter === "recent") return lib.filter((g) => state.played[g.id]).sort((a, b) => state.played[b.id] - state.played[a.id]);
+    return lib;
   }
 
-  function listFor() {
-    if (state.filter === "fav") return state.games.filter((g) => isFav(g.id));
-    if (state.filter === "recent") return state.games.filter((g) => state.played[g.id]).sort((a, b) => state.played[b.id] - state.played[a.id]);
-    return state.games;
+  function visibleGames(id) {
+    const base = id === "search" ? state.games : poolForBlade(id);
+    const q = state.query.trim().toLowerCase();
+    return q ? base.filter((g) => (g.title + " " + (g.tag || "")).toLowerCase().includes(q)) : base;
   }
 
   function currentGame(list) { return list.find((g) => g.id === state.sel) || list[0] || null; }
 
-  function gamesView(list, emptyMsg) {
-    if (state.error) {
-      return h("p", { class: "err" }, icon("info"), "Couldn't load games.json. If you opened index.html straight from a folder, run it through a web server (or publish it on GitHub Pages).");
-    }
-    if (!list.length) return h("p", { class: "empty" }, icon("info"), emptyMsg || "No games yet. Add one in games.json.");
+  function gamesView(list, emptyMsg, mode) {
+    if (state.error) return h("p", { class: "err" }, icon("info"), "Couldn't load games.json.");
+    if (!list.length) return h("p", { class: "empty" }, icon("info"), emptyMsg);
 
     const cur = currentGame(list);
     const listEl = h("div", { class: "list", role: "listbox", "aria-label": "Games" });
     list.forEach((g) => {
+      const dl = isDownloaded(g.id);
       const row = h("button", { class: "row" + (g === cur ? " sel" : ""), type: "button", role: "option", "aria-selected": String(g === cur) },
         renderGameThumb(g),
         h("span", { class: "nm" }, g.title),
         isFav(g.id) ? icon("starfill", "fv") : null,
-        g.tag ? h("span", { class: "tg" }, g.tag) : null);
+        h("span", { class: "tg" }, mode === "market" ? (dl ? "Downloaded" : "Free") : (g.tag || "")));
       row.addEventListener("click", () => { state.sel = g.id; tick(520, 0.05); refresh(); });
       listEl.append(row);
     });
 
-    const cover = renderGameCover(cur);
-
-    const chips = h("div", { class: "chips" });
-    if (cur.tag) chips.append(h("span", { class: "chip" }, icon(fallbackIconName(cur)), cur.tag));
-    if (cur.players) chips.append(h("span", { class: "chip" }, icon("user"), cur.players));
-    chips.append(h("span", { class: "chip" }, icon("globe"), "Plays in browser"));
-
+    const dlCur = isDownloaded(cur.id);
+    const busy = state.busyId === cur.id;
     const actions = h("div", { class: "actions" });
-    if (cur.url) {
-      const play = h("a", { class: "btn", href: cur.url, target: "_blank", rel: "noopener noreferrer", id: "play" }, icon("play"), "Play");
-      play.addEventListener("click", () => { tick(780, 0.09); markPlayed(cur.id); });
-      actions.append(play);
+
+    if (mode === "market") {
+      const dlBtn = h("button", { class: "btn", type: "button", disabled: busy },
+        busy ? "Downloading..." : (dlCur ? "Downloaded (Re-sync)" : "Download to Device"));
+      dlBtn.addEventListener("click", () => downloadGame(cur));
+      actions.append(dlBtn);
+      if (dlCur) {
+        const rmBtn = h("button", { class: "btn sec", type: "button" }, "Remove");
+        rmBtn.addEventListener("click", () => removeGame(cur));
+        actions.append(rmBtn);
+      }
     } else {
-      actions.append(h("span", { class: "btn off", id: "play", "aria-disabled": "true" }, icon("play"), "Play link not set yet"));
+      if (!cur.url) {
+        actions.append(h("span", { class: "btn off" }, icon("play"), "No game URL"));
+      } else if (dlCur) {
+        const play = h("button", { class: "btn", type: "button", id: "play" }, icon("play"), "Play");
+        play.addEventListener("click", () => openGame(cur));
+        actions.append(play);
+      } else {
+        const goMarket = h("button", { class: "btn", type: "button" }, "Get in Marketplace");
+        goMarket.addEventListener("click", () => { state.sel = cur.id; go("market"); });
+        actions.append(goMarket);
+      }
     }
-    const fav = h("button", { class: "btn sq", type: "button", "aria-pressed": String(isFav(cur.id)), "aria-label": isFav(cur.id) ? "Remove from favorites" : "Add to favorites" }, icon(isFav(cur.id) ? "starfill" : "star"));
+
+    const fav = h("button", { class: "btn sq", type: "button", "aria-pressed": String(isFav(cur.id)), "aria-label": "Favorite" },
+      icon(isFav(cur.id) ? "starfill" : "star"));
     fav.addEventListener("click", () => toggleFav(cur.id));
     actions.append(fav);
 
+    const saveInfo = state.saves[cur.id]
+      ? h("p", { class: "note" }, icon("clock"), "Account save synced: " + new Date(state.saves[cur.id].updatedAt).toLocaleString())
+      : null;
+
     const detail = h("aside", { class: "detail" },
-      cover,
+      renderGameCover(cur),
       h("h2", {}, cur.title),
       cur.by ? h("p", { class: "by" }, cur.by) : null,
-      chips,
+      h("div", { class: "chips" },
+        cur.tag ? h("span", { class: "chip" }, cur.tag) : null,
+        h("span", { class: "chip" }, icon("globe"), dlCur ? "Cached on device" : "Not downloaded")),
       cur.description ? h("p", { class: "desc" }, cur.description) : null,
       actions,
-      state.played[cur.id] ? h("p", { class: "note" }, icon("clock"), "Last played " + new Date(state.played[cur.id]).toLocaleDateString()) : null,
-      cur.url ? null : h("p", { class: "note" }, icon("info"), "Add this game's URL in games.json."));
+      saveInfo);
 
     return h("div", { class: "games" }, listEl, detail);
   }
 
   function head(b) {
-    return h("div", { class: "head" }, h("span", { class: "hi" }, icon(b.icon), b.title), h("span", { class: "clock" }, clockText()));
+    return h("div", { class: "head" }, h("span", { class: "hi" }, b.title), h("span", { class: "clock" }, clockText()));
   }
 
   function foot(id) {
     const left = h("div", { class: "grp" });
     const right = h("div", { class: "grp" });
-    if (id === "games") left.append(hint("Y", "Search", () => go("search")));
+    if (id === "games") left.append(hint("Y", "Marketplace", () => go("market")));
     if (id !== "games") right.append(hint("B", "Back", () => go("games")));
-    right.append(hint("A", "Select", playSelected));
+    right.append(hint("A", "Select", () => {
+      const btn = document.getElementById("play");
+      if (btn) btn.click();
+    }));
     return h("div", { class: "foot" }, left, right);
   }
 
-  function toggle(label, sub, key, ic) {
+  function toggle(label, sub, key) {
     const sw = h("button", { class: "sw", type: "button", role: "switch", "aria-checked": String(state[key]), "aria-label": label });
     sw.addEventListener("click", () => {
       state[key] = !state[key];
@@ -254,88 +371,99 @@
       applyPrefs();
       tick(700, 0.08);
     });
-    return h("div", { class: "opt" },
-      h("span", { class: "ico", style: "--dot:#8d98a4" }, icon(ic)),
-      h("div", { class: "tx" }, label, sub ? h("small", {}, sub) : null),
-      sw);
+    return h("div", { class: "opt" }, h("div", { class: "tx" }, label, sub ? h("small", {}, sub) : null), sw);
   }
 
-  function fact(ic, text, sub) {
-    return h("div", { class: "fact" }, h("span", { class: "ico", style: "--dot:#e7922a" }, icon(ic)), h("div", {}, text, sub ? h("small", {}, sub) : null));
+  async function signInOrCreate(username, code) {
+    const cleanUser = String(username || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    if (!cleanUser || !code || code.length < 6) return "Enter a username (letters/numbers) and a 6+ char code.";
+    state.user = cleanUser;
+    store.set("accountUser", cleanUser);
+    if (!auth) return "Saved locally on this device (add FIREBASE_CONFIG in app.js for cloud accounts & saves).";
+    const email = `${cleanUser}@hry433.local`;
+    try {
+      await auth.signInWithEmailAndPassword(email, code);
+      return `Signed in as ${cleanUser}.`;
+    } catch (err) {
+      if (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") {
+        try {
+          await auth.createUserWithEmailAndPassword(email, code);
+          await db.collection("users").doc(auth.currentUser.uid).set({ username: cleanUser, saves: state.saves, downloaded: state.downloaded }, { merge: true });
+          return `Created account for ${cleanUser}.`;
+        } catch (e2) { return e2.message; }
+      }
+      return err.message;
+    }
   }
 
   function build(id) {
     const b = BLADES.find((x) => x.id === id);
     let body;
-    if (id === "games") {
-      const n = state.games.length, f = state.fav.filter((x) => state.games.some((g) => g.id === x)).length;
-      const nameInput = h("input", {
-        class: "name-input",
-        type: "text",
-        maxlength: "24",
-        "aria-label": "Username",
-        value: getUsername(),
-      });
-      const commitName = () => {
-        const updated = setUsername(nameInput.value);
-        nameInput.value = updated;
-        tick(620, 0.06);
-      };
-      nameInput.addEventListener("change", commitName);
-      nameInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          nameInput.blur();
-        }
-      });
 
+    if (id === "market") {
+      body = h("div", { class: "body" },
+        gamesView(state.games, "No games listed in games.json.", "market"));
+    } else if (id === "games") {
+      const lib = poolForBlade("games");
       const profile = h("div", { class: "profile" },
         h("div", { class: "orb" }),
         h("div", { class: "pi" },
-          h("div", { class: "name-row" }, nameInput),
-          h("span", {}, `${n} game${n === 1 ? "" : "s"} · ${f} favorite${f === 1 ? "" : "s"} · Click name to edit`)
+          h("input", {
+            class: "name-input", type: "text", maxlength: "24", value: state.user,
+            "aria-label": "Player name"
+          }),
+          h("span", {}, `${lib.length} downloaded in library · ${uid ? "Cloud synced" : "Local profile"}`)
         )
       );
-      const filters = h("div", { class: "filters", role: "tablist" },
-        ...[["all", "All games", "grid"], ["recent", "Recently played", "clock"], ["fav", "Favorites", "star"]].map(([k, t, ic]) => {
-          const p = h("button", { class: "pill" + (state.filter === k ? " on" : ""), type: "button", role: "tab", "aria-selected": String(state.filter === k) }, icon(ic), t);
+      profile.querySelector(".name-input").addEventListener("change", (e) => {
+        state.user = e.target.value.trim() || "Player";
+        store.set("accountUser", state.user);
+      });
+      const filters = h("div", { class: "filters" },
+        ...[["all", "All games"], ["recent", "Recently played"], ["fav", "Favorites"]].map(([k, t]) => {
+          const p = h("button", { class: "pill" + (state.filter === k ? " on" : ""), type: "button" }, t);
           p.addEventListener("click", () => { state.filter = k; tick(560, 0.05); refresh(); });
           return p;
         }));
-      const empty = state.filter === "recent" ? "Nothing played yet. Hit Play on a game and it will show up here." : state.filter === "fav" ? "No favorites yet. Tap the star on a game." : null;
-      body = h("div", { class: "body" }, profile, filters, gamesView(listFor(), empty));
-    } else if (id === "search") {
-      const input = h("input", { class: "search", type: "search", placeholder: "Search games", "aria-label": "Search games", autocomplete: "off", value: state.query });
-      const host = h("div", {}, gamesView(visibleGames(), "No games match that search."));
-      input.addEventListener("input", () => { state.query = input.value; host.replaceChildren(gamesView(visibleGames(), "No games match that search.")); });
-      body = h("div", { class: "body" }, input, host);
-    } else if (id === "settings") {
       body = h("div", { class: "body" },
-        toggle("Menu sounds", "Small clicks when you move around", "sound", "speaker"),
-        toggle("Reduce motion", "Turn off sliding and background movement", "reduce", "pulse"));
+        profile,
+        filters,
+        gamesView(lib, "Your library is empty. Open Marketplace and download a game first.", "library"));
+    } else if (id === "search") {
+      const input = h("input", { class: "search", type: "search", placeholder: "Search all games", value: state.query });
+      const host = h("div", {}, gamesView(visibleGames("search"), "No games match that search.", "market"));
+      input.addEventListener("input", () => {
+        state.query = input.value;
+        host.replaceChildren(gamesView(visibleGames("search"), "No games match that search.", "market"));
+      });
+      body = h("div", { class: "body" }, input, host);
     } else {
-      body = h("div", { class: "body about" },
-        h("div", { class: "hero" }, h("div", { class: "orb" }), h("div", {}, h("strong", {}, "HRY Games"), h("span", {}, "Pick a game and play it in your browser."))),
-        h("div", { class: "facts" },
-          fact("user", "Made by hry433"),
-          fact("gamepad", "FNaF World by Scott Cawthon", "HTML5 port by irv77, used with his permission"),
-          fact("info", "Fan-made", "Not affiliated with or endorsed by Microsoft, Xbox, or Scott Cawthon. The look is an homage to the 2005 console dashboard, redrawn in CSS.")));
+      const uIn = h("input", { type: "text", placeholder: "Username", value: uid ? state.user : "" });
+      const cIn = h("input", { type: "password", placeholder: "Shared code (6+ chars)" });
+      const status = h("p", { class: "note" }, uid ? `Signed in as ${state.user}` : "Sign in or create an account with username + code.");
+      const goAcc = h("button", { class: "btn", type: "button" }, "Sign In / Create");
+      goAcc.addEventListener("click", async () => {
+        goAcc.disabled = true;
+        status.textContent = await signInOrCreate(uIn.value, cIn.value);
+        goAcc.disabled = false;
+        refresh();
+      });
+
+      body = h("div", { class: "body" },
+        h("div", { class: "sec-box" }, "Account & Cloud Saves"),
+        h("div", { class: "acc-card" }, uIn, cIn, goAcc),
+        status,
+        h("div", { class: "sec-box" }, "Display & Controls"),
+        toggle("Enable touch screen overlay for all games", "Show on-screen D-pad & buttons when playing embedded games", "touchAll"),
+        toggle("Menu sounds", "Small clicks when you move around", "sound"),
+        toggle("Reduce motion", "Turn off sliding and background movement", "reduce"));
     }
-    els[id].panel.replaceChildren(h("div", { class: "wm" }, icon(b.icon)), head(b), body, foot(id));
+
+    els[id].panel.replaceChildren(head(b), body, foot(id));
   }
 
-  function refresh() {
-    const panel = els[state.blade].panel;
-    const old = panel.querySelector(".body");
-    const top = old ? old.scrollTop : 0;
-    const keepQuery = state.blade === "search" && document.activeElement && document.activeElement.classList.contains("search");
-    build(state.blade);
-    const nb = panel.querySelector(".body");
-    if (nb) nb.scrollTop = top;
-    if (keepQuery) { const i = panel.querySelector(".search"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
-  }
+  function refresh() { build(state.blade); }
 
-  // ---------- navigation ----------
   function go(id) {
     if (!els[id]) return;
     const changed = id !== state.blade;
@@ -346,67 +474,29 @@
       blade.classList.toggle("active", i === idx);
       blade.classList.toggle("left", i < idx);
       blade.classList.toggle("right", i > idx);
-      // rails nearest the screen edge sit on top of their neighbours
       blade.style.zIndex = i < idx ? String(20 - i) : i > idx ? String(10 + i) : "1";
     });
     dash.dataset.blade = id;
     build(id);
     if (changed) tick(440, 0.08);
-    if (id === "search" && window.matchMedia("(hover: hover)").matches) {
-      const i = els.search.panel.querySelector(".search"); if (i) i.focus();
-    }
-  }
-
-  function step(dir) {
-    const i = BLADES.findIndex((b) => b.id === state.blade);
-    const n = Math.max(0, Math.min(BLADES.length - 1, i + dir));
-    if (n !== i) go(BLADES[n].id);
-  }
-
-  function playSelected() {
-    const a = document.getElementById("play");
-    if (a && a.tagName === "A") a.click();
-  }
-
-  function moveSel(dir) {
-    const list = state.blade === "search" ? visibleGames() : listFor();
-    if (!list.length) return;
-    const cur = currentGame(list);
-    const i = Math.max(0, Math.min(list.length - 1, list.indexOf(cur) + dir));
-    state.sel = list[i].id;
-    tick(520, 0.05);
-    refresh();
   }
 
   function applyPrefs() { document.body.classList.toggle("reduce", !!state.reduce); }
 
-  // ---------- input: keyboard + swipe ----------
-  addEventListener("keydown", (e) => {
-    if (e.target.matches && e.target.matches("input, textarea")) { if (e.key === "Escape") e.target.blur(); return; }
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
-    else if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
-    else if (e.key === "ArrowDown" && (state.blade === "games" || state.blade === "search")) { moveSel(1); e.preventDefault(); }
-    else if (e.key === "ArrowUp" && (state.blade === "games" || state.blade === "search")) { moveSel(-1); e.preventDefault(); }
-    else if (e.key === "Enter" && !(e.target.matches && e.target.matches("button, a"))) playSelected();
-    else if (e.key === "Escape" || e.key === "Backspace") { if (state.blade !== "games") go("games"); }
-  });
-
-  let sx = 0, sy = 0, st = 0;
-  root.addEventListener("touchstart", (e) => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
-  root.addEventListener("touchend", (e) => {
-    if (e.target.closest && e.target.closest("input, textarea")) return;
-    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - st < 700) step(dx < 0 ? 1 : -1);
-  }, { passive: true });
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
 
   setInterval(() => { document.querySelectorAll(".clock").forEach((c) => (c.textContent = clockText())); }, 20000);
 
-  // ---------- start ----------
   applyPrefs();
   go("games");
-  fetch("games.json?v=2", { cache: "no-cache" })
+  fetch("games.json?v=3", { cache: "no-cache" })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((d) => { state.games = Array.isArray(d.games) ? d.games : []; state.sel = state.games[0] ? state.games[0].id : null; refresh(); })
+    .then((d) => {
+      state.games = Array.isArray(d.games) ? d.games : [];
+      state.sel = state.games[0] ? state.games[0].id : null;
+      refresh();
+    })
     .catch(() => { state.error = true; refresh(); });
 })();

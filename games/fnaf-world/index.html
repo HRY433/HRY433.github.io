@@ -7,8 +7,6 @@
     <title>Five Nights at Freddy's World</title>
     <link rel="icon" href="favicon.ico" />
     <style>
-        
-        
         html {
             display: block;
             -webkit-user-select: none;
@@ -115,7 +113,7 @@
             font-size: 5vw;
         }
 
-        .loader hr{
+        .loader hr {
             margin: 0;
             border: white solid 0.1vw;
             width: 0%;
@@ -125,150 +123,77 @@
             margin: 1vh 0;
             font-size: 1.4vw;
         }
+
+        #fnaf-touch-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .fnaf-dpad {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 56px);
+            grid-template-rows: repeat(2, 56px);
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .fnaf-key-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(18, 18, 26, 0.65);
+            color: #ffffff;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .fnaf-key-btn.is-active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-w { grid-column: 2; grid-row: 1; }
+        .btn-a { grid-column: 1; grid-row: 2; }
+        .btn-s { grid-column: 2; grid-row: 2; }
+        .btn-d { grid-column: 3; grid-row: 2; }
+
+        .fnaf-tab-box {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            pointer-events: auto;
+        }
+
+        .btn-tab {
+            width: auto;
+            padding: 0 16px;
+        }
     </style>
 </head>
 
 <body>
-    <style>
-  #fnaf-touch-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    pointer-events: none;
-  }
+    <div id="fnaf-touch-overlay" aria-label="Touch controls">
+        <div class="fnaf-dpad">
+            <button type="button" class="fnaf-key-btn btn-w" data-key="w" data-code="KeyW" data-keycode="87">W</button>
+            <button type="button" class="fnaf-key-btn btn-a" data-key="a" data-code="KeyA" data-keycode="65">A</button>
+            <button type="button" class="fnaf-key-btn btn-s" data-key="s" data-code="KeyS" data-keycode="83">S</button>
+            <button type="button" class="fnaf-key-btn btn-d" data-key="d" data-code="KeyD" data-keycode="68">D</button>
+        </div>
+        <div class="fnaf-tab-box">
+            <button type="button" class="fnaf-key-btn btn-tab" data-key="Tab" data-code="Tab" data-keycode="9">TAB</button>
+        </div>
+    </div>
 
-  .fnaf-dpad {
-    position: absolute;
-    bottom: 20px;
-    left: 20px;
-    display: grid;
-    grid-template-columns: repeat(3, 56px);
-    grid-template-rows: repeat(2, 56px);
-    gap: 8px;
-    pointer-events: auto;
-  }
-
-  .fnaf-key-btn {
-    width: 56px;
-    height: 56px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(18, 18, 26, 0.65);
-    color: #ffffff;
-    font-family: system-ui, -apple-system, sans-serif;
-    font-size: 16px;
-    font-weight: 700;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  .fnaf-key-btn.is-active {
-    background: rgba(255, 255, 255, 0.3);
-  }
-
-  .btn-w { grid-column: 2; grid-row: 1; }
-  .btn-a { grid-column: 1; grid-row: 2; }
-  .btn-s { grid-column: 2; grid-row: 2; }
-  .btn-d { grid-column: 3; grid-row: 2; }
-
-  .fnaf-tab-box {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    pointer-events: auto;
-  }
-
-  .btn-tab {
-    width: auto;
-    padding: 0 16px;
-  }
-</style>
-
-<div id="fnaf-touch-overlay" aria-label="Touch controls">
-  <div class="fnaf-dpad">
-    <button type="button" class="fnaf-key-btn btn-w" data-key="w" data-code="KeyW" data-keycode="87">W</button>
-    <button type="button" class="fnaf-key-btn btn-a" data-key="a" data-code="KeyA" data-keycode="65">A</button>
-    <button type="button" class="fnaf-key-btn btn-s" data-key="s" data-code="KeyS" data-keycode="83">S</button>
-    <button type="button" class="fnaf-key-btn btn-d" data-key="d" data-code="KeyD" data-keycode="68">D</button>
-  </div>
-  <div class="fnaf-tab-box">
-    <button type="button" class="fnaf-key-btn btn-tab" data-key="Tab" data-code="Tab" data-keycode="9">TAB</button>
-  </div>
-</div>
-
-<script>
-  (function () {
-    const held = new Set();
-
-    function getTargets() {
-      const targets = [window, document];
-      const canvas = document.querySelector("canvas");
-      if (canvas) targets.push(canvas);
-      document.querySelectorAll("iframe").forEach((frame) => {
-        try {
-          if (frame.contentWindow) targets.push(frame.contentWindow);
-          if (frame.contentDocument) targets.push(frame.contentDocument);
-          const innerCanvas = frame.contentDocument && frame.contentDocument.querySelector("canvas");
-          if (innerCanvas) targets.push(innerCanvas);
-        } catch (_) {}
-      });
-      return targets;
-    }
-
-    function dispatchKey(type, btn) {
-      const keyCode = Number(btn.dataset.keycode);
-      const init = {
-        key: btn.dataset.key,
-        code: btn.dataset.code,
-        keyCode,
-        which: keyCode,
-        bubbles: true,
-        cancelable: true
-      };
-      getTargets().forEach((target) => {
-        try {
-          target.dispatchEvent(new KeyboardEvent(type, init));
-        } catch (_) {}
-      });
-    }
-
-    function press(btn) {
-      const id = btn.dataset.code;
-      if (held.has(id)) return;
-      held.add(id);
-      btn.classList.add("is-active");
-      dispatchKey("keydown", btn);
-    }
-
-    function release(btn) {
-      const id = btn.dataset.code;
-      if (!held.has(id)) return;
-      held.delete(id);
-      btn.classList.remove("is-active");
-      dispatchKey("keyup", btn);
-    }
-
-    document.querySelectorAll("#fnaf-touch-overlay .fnaf-key-btn").forEach((btn) => {
-      btn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        btn.setPointerCapture?.(e.pointerId);
-        press(btn);
-      });
-      ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => {
-        btn.addEventListener(ev, (e) => {
-          e.preventDefault();
-          release(btn);
-        });
-      });
-    });
-
-    window.addEventListener("blur", () => {
-      document.querySelectorAll("#fnaf-touch-overlay .fnaf-key-btn").forEach(release);
-    });
-  })();
-</script>
-    <canvas id="MMFCanvas" width="800" height="480"> Your browser does not support Canvas, Please try again.</canvas>
+    <canvas id="MMFCanvas" width="800" height="480">Your browser does not support Canvas, Please try again.</canvas>
     <div class="selection" id="selection">
         <img id="title" src="resources/title.png">
         <img id="animatronic" src="resources/animatronic.png">
@@ -283,195 +208,212 @@
     </div>
     <div class="glitch"></div>
     <img src="resources/vignette.png" class="vignette">
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-</body>
-<!--Made by irv77-->
-<script>
-    const parts = 20;
-    let gametitle, runtimecanvas
-    gametitle = document.title;
-    runtimecanvas = "resources/fnafw.cch";
-    // Prevents touchscreen move
-    window.addEventListener("scroll", preventMotion, false);
-    window.addEventListener("touchmove", preventMotion, false);
-    function preventMotion(event) {
-        window.scrollTo(0, 0);
-        event.preventDefault();
-        event.stopPropagation();
-    }
-    // Fullscreen Key
-    const pressedKeys = {};
-    document.addEventListener('keydown', event => {
-        pressedKeys[event.key] = true;
-        if (pressedKeys['-'] && pressedKeys['=']) {
-            document.querySelector('canvas').requestFullscreen();
-            delete pressedKeys[event.key];
-        }
-    });
-    document.addEventListener('keyup', (event) => {
-        delete pressedKeys[event.key];
-    });
-    // -----------------
-    window.onload = function () {
-        const map = new Map();
+    <script src="/hry-fast-load.js"></script>
+    <script>
+        (function () {
+            const held = new Set();
 
-        function updateProgress(text, percent) {
-            document.title = percent + '% ' + gametitle
-            document.getElementById('percentage').innerHTML = percent + '%';
-            document.getElementById('bar').style.width = percent + '%';
-            document.getElementById('stage').innerHTML = text;
-        }
+            function getTargets() {
+                const targets = [window, document];
+                const canvas = document.querySelector("canvas");
+                if (canvas) targets.push(canvas);
+                document.querySelectorAll("iframe").forEach((frame) => {
+                    try {
+                        if (frame.contentWindow) targets.push(frame.contentWindow);
+                        if (frame.contentDocument) targets.push(frame.contentDocument);
+                        const innerCanvas = frame.contentDocument && frame.contentDocument.querySelector("canvas");
+                        if (innerCanvas) targets.push(innerCanvas);
+                    } catch (_) {}
+                });
+                return targets;
+            }
 
-        async function intercept() {
-            const ogfetch = window.fetch;
-            window.fetch = async function (input, init) {
-                if (typeof input === 'string' && input.startsWith('resources/')) {
-                    const fileName = input.split('/').pop();
-                    if (map.has(fileName)) {
-                        return ogfetch(map.get(fileName), init);
-                    }
-                }
-                return ogfetch(input, init);
-            };
+            function dispatchKey(type, btn) {
+                const keyCode = Number(btn.dataset.keycode);
+                const init = {
+                    key: btn.dataset.key,
+                    code: btn.dataset.code,
+                    keyCode,
+                    which: keyCode,
+                    bubbles: true,
+                    cancelable: true
+                };
+                getTargets().forEach((target) => {
+                    try {
+                        target.dispatchEvent(new KeyboardEvent(type, init));
+                    } catch (_) {}
+                });
+            }
 
-            const ogopen = XMLHttpRequest.prototype.open;
-            XMLHttpRequest.prototype.open = function (method, url) {
-                if (url.startsWith('resources/')) {
-                    const fileName = url.split('/').pop();
-                    if (map.has(fileName)) {
-                        url = map.get(fileName);
-                    }
-                }
-                return ogopen.apply(this, arguments);
-            };
+            function press(btn) {
+                const id = btn.dataset.code;
+                if (held.has(id)) return;
+                held.add(id);
+                btn.classList.add("is-active");
+                dispatchKey("keydown", btn);
+            }
 
-            const types = [HTMLImageElement, HTMLAudioElement, HTMLVideoElement];
-            for (const Tag of types) {
-                const descriptor = Object.getOwnPropertyDescriptor(Tag.prototype, 'src');
-                if (descriptor && descriptor.set) {
-                    Object.defineProperty(Tag.prototype, 'src', {
-                        configurable: true,
-                        enumerable: true,
-                        get: descriptor.get,
-                        set: function (val) {
-                            if (typeof val === 'string' && val.startsWith('resources/')) {
-                                const fileName = val.split('/').pop();
-                                if (map.has(fileName)) {
-                                    val = map.get(fileName);
-                                }
-                            }
-                            descriptor.set.call(this, val);
-                        }
+            function release(btn) {
+                const id = btn.dataset.code;
+                if (!held.has(id)) return;
+                held.delete(id);
+                btn.classList.remove("is-active");
+                dispatchKey("keyup", btn);
+            }
+
+            document.querySelectorAll("#fnaf-touch-overlay .fnaf-key-btn").forEach((btn) => {
+                btn.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    btn.setPointerCapture?.(e.pointerId);
+                    press(btn);
+                });
+                ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => {
+                    btn.addEventListener(ev, (e) => {
+                        e.preventDefault();
+                        release(btn);
                     });
-                }
-            }
-        }
-
-        async function extract() {
-            const res = await fetch("resources.zip");
-
-            const contentLength = res.headers.get("Content-Length");
-            const total = parseInt(contentLength, 10);
-            const reader = res.body.getReader();
-            let loaded = 0;
-            const chunks = [];
-
-            while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                chunks.push(value);
-                loaded += value.length;
-                updateProgress('RETURNING GEARS...', Math.floor((loaded / total / 2) * 100));
-            }
-
-            const arrayBuffer = await new Blob(chunks).arrayBuffer();
-            const zip = await JSZip.loadAsync(arrayBuffer);
-            const files = Object.keys(zip.files).filter(name => !zip.files[name].dir);
-            const totalFiles = files.length;
-
-            for (let i = 0; i < totalFiles; i++) {
-                const file = zip.files[files[i]];
-                const blob = await file.async("blob");
-                const url = URL.createObjectURL(blob);
-                map.set(files[i], url);
-                updateProgress('BOOTING UP ARCHIVE...', Math.floor(((i + 1) / totalFiles / 2) * 100 + 50));
-            }
-        }
-
-        async function wedone() {
-            await extract();
-            await intercept();
-
-            const script = document.createElement('script');
-            script.src = 'src/Runtime.js';
-            script.onload = () => {
-                new Runtime("MMFCanvas", runtimecanvas);
-            };
-            document.getElementById('MMFCanvas').style.display = 'block';
-            document.getElementById('selection').style.display = 'none';
-            document.title = gametitle;
-            document.head.appendChild(script);
-        }
-
-        const originalFetch = window.fetch;
-
-        function mergeFiles(fileParts) {
-            return new Promise((resolve, reject) => {
-                let buffers = [];
-                let totalSize = 0;
-                let loadedSize = 0;
-                Promise.all(fileParts.map(part =>
-                    fetch(part, { method: 'HEAD' }).then(res => {
-                        try {
-                            if (!res.ok) throw new Error("Missing part: " + part);
-                            return parseInt(res.headers.get("Content-Length") || "0", 10);
-                        } catch (error) { document.getElementById('stage').innerHTML = "ERROR: MISSING FILE(S)..." }
-                    })
-                )).then(sizes => {
-                    totalSize = sizes.reduce((a, b) => a + b, 0);
-                    function fetchPart(index) {
-                        if (index >= fileParts.length) {
-                            let mergedBlob = new Blob(buffers);
-                            let mergedFileUrl = URL.createObjectURL(mergedBlob);
-                            resolve(mergedFileUrl);
-                            return;
-                        }
-
-                        fetch(fileParts[index]).then((response) => {
-                            if (!response.ok) throw new Error("Missing part: " + fileParts[index]);
-                            return response.arrayBuffer();
-                        }).then((data) => {
-                            buffers.push(data);
-                            loadedSize += data.byteLength;
-                            updateProgress('LOCATING ARCHIVE...', Math.floor((loadedSize / totalSize / 2) * 100));
-                            fetchPart(index + 1);
-                        }).catch(reject);
-                    }
-
-                    fetchPart(0);
-                }).catch(reject);
+                });
             });
+
+            window.addEventListener("blur", () => {
+                document.querySelectorAll("#fnaf-touch-overlay .fnaf-key-btn").forEach(release);
+            });
+        })();
+    </script>
+    <!--Made by irv77-->
+    <script>
+        const parts = 20;
+        const gametitle = document.title;
+        const runtimecanvas = "resources/fnafw.cch";
+
+        window.addEventListener("scroll", preventMotion, false);
+        window.addEventListener("touchmove", preventMotion, false);
+        function preventMotion(event) {
+            window.scrollTo(0, 0);
+            event.preventDefault();
+            event.stopPropagation();
         }
 
-        function getParts(file, start, end) {
-            let parts = [];
-            for (let i = start; i <= end; i++) {
-                parts.push(file + ".part" + i);
+        const pressedKeys = {};
+        document.addEventListener("keydown", (event) => {
+            pressedKeys[event.key] = true;
+            if (pressedKeys["-"] && pressedKeys["="]) {
+                document.querySelector("canvas").requestFullscreen();
+                delete pressedKeys[event.key];
             }
-            return parts;
-        }
-        Promise.all([
-            mergeFiles(getParts("src/resources.zip", 1, parts))
-        ]).then(([resources]) => {
-            window.fetch = async function (url, ...args) {
-                if (url.endsWith("resources.zip")) {
-                    return originalFetch(resources, ...args);
-                } else {
-                    return originalFetch(url, ...args);
-                }
-            };
-            wedone();
         });
-    };
-</script>
+        document.addEventListener("keyup", (event) => {
+            delete pressedKeys[event.key];
+        });
+
+        window.onload = async function () {
+            let map = new Map();
+
+            function updateProgress(text, percent) {
+                document.title = percent + "% " + gametitle;
+                document.getElementById("percentage").innerHTML = percent + "%";
+                document.getElementById("bar").style.width = percent + "%";
+                document.getElementById("stage").innerHTML = text;
+            }
+
+            async function intercept() {
+                const ogfetch = window.fetch;
+                window.fetch = async function (input, init) {
+                    if (typeof input === "string" && input.startsWith("resources/")) {
+                        const fileName = input.split("/").pop();
+                        if (map.has(fileName)) {
+                            return ogfetch(map.get(fileName), init);
+                        }
+                    }
+                    return ogfetch(input, init);
+                };
+
+                const ogopen = XMLHttpRequest.prototype.open;
+                XMLHttpRequest.prototype.open = function (method, url) {
+                    if (typeof url === "string" && url.startsWith("resources/")) {
+                        const fileName = url.split("/").pop();
+                        if (map.has(fileName)) {
+                            url = map.get(fileName);
+                        }
+                    }
+                    return ogopen.apply(this, arguments);
+                };
+
+                const types = [HTMLImageElement, HTMLAudioElement, HTMLVideoElement];
+                for (const Tag of types) {
+                    const descriptor = Object.getOwnPropertyDescriptor(Tag.prototype, "src");
+                    if (descriptor && descriptor.set) {
+                        Object.defineProperty(Tag.prototype, "src", {
+                            configurable: true,
+                            enumerable: true,
+                            get: descriptor.get,
+                            set: function (val) {
+                                if (typeof val === "string" && val.startsWith("resources/")) {
+                                    const fileName = val.split("/").pop();
+                                    if (map.has(fileName)) {
+                                        val = map.get(fileName);
+                                    }
+                                }
+                                descriptor.set.call(this, val);
+                            }
+                        });
+                    }
+                }
+            }
+
+            function getParts(file, start, end) {
+                const list = [];
+                for (let i = start; i <= end; i++) {
+                    list.push(file + ".part" + i);
+                }
+                return list;
+            }
+
+            try {
+                updateProgress("LOCATING ARCHIVE...", 5);
+                const mergedUrl = await window.HRYFastLoad.fetchPartsParallel(
+                    getParts("src/resources.zip", 1, parts),
+                    4,
+                    (loaded, total) => {
+                        const pct = total ? Math.floor((loaded / total) * 50) : 25;
+                        updateProgress("RETURNING GEARS...", pct);
+                    }
+                );
+
+                const originalFetch = window.fetch;
+                window.fetch = async function (url, ...args) {
+                    if (typeof url === "string" && url.endsWith("resources.zip")) {
+                        return originalFetch(mergedUrl, ...args);
+                    }
+                    return originalFetch(url, ...args);
+                };
+
+                const zipRes = await originalFetch("resources.zip");
+                const zipBuf = await zipRes.arrayBuffer();
+                map = await window.HRYFastLoad.extractZipYielding(zipBuf, (done, totalFiles) => {
+                    const pct = 50 + Math.floor((done / totalFiles) * 50);
+                    updateProgress("BOOTING UP ARCHIVE...", pct);
+                });
+
+                await intercept();
+
+                const script = document.createElement("script");
+                script.src = "src/Runtime.js";
+                script.onload = () => {
+                    new Runtime("MMFCanvas", runtimecanvas);
+                };
+                document.getElementById("MMFCanvas").style.display = "block";
+                document.getElementById("selection").style.display = "none";
+                document.title = gametitle;
+                document.head.appendChild(script);
+            } catch (err) {
+                document.getElementById("stage").innerHTML = "ERROR LOADING ARCHIVE...";
+                console.error(err);
+            }
+        };
+    </script>
+</body>
+
 </html>
