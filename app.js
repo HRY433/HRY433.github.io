@@ -582,12 +582,13 @@
     state.blade = id;
     const idx = BLADES.findIndex((b) => b.id === id);
     BLADES.forEach((b, i) => {
-      const { blade } = els[b.id];
-      blade.classList.toggle("active", i === idx);
-      blade.classList.toggle("left", i < idx);
-      blade.classList.toggle("right", i > idx);
-      blade.style.zIndex = i < idx ? String(20 - i) : i > idx ? String(10 + i) : "1";
-    });
+  const { blade } = els[b.id];
+  blade.classList.toggle("active", i === idx);
+  blade.classList.toggle("left", i < idx);
+  blade.classList.toggle("right", i > idx);
+  blade.classList.toggle("adj-active", Math.abs(i - idx) === 1);
+  blade.style.zIndex = i < idx ? String(20 - i) : i > idx ? String(10 + i) : "1";
+});
     dash.dataset.blade = id;
     build(id);
     if (changed) tick(440, 0.08);
