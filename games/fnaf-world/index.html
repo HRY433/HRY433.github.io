@@ -193,7 +193,7 @@
         </div>
     </div>
 
-    <canvas id="MMFCanvas" width="800" height="480">Your browser does not support Canvas, Please try again.</canvas>
+    <canvas id="MMFCanvas" width="800" height="480"> Your browser does not support Canvas, Please try again.</canvas>
     <div class="selection" id="selection">
         <img id="title" src="resources/title.png">
         <img id="animatronic" src="resources/animatronic.png">
@@ -372,48 +372,48 @@
             }
 
             try {
-    updateProgress("LOCATING ARCHIVE...", 5);
-    const mergedUrl = await window.HRYFastLoad.fetchPartsParallel(
-        getParts("src/resources.zip", 1, parts),
-        4,
-        (doneParts, totalParts) => {
-            updateProgress("RETURNING GEARS...", Math.floor((doneParts / totalParts) * 50));
-        }
-    );
+                updateProgress("LOCATING ARCHIVE...", 5);
+                const mergedUrl = await window.HRYFastLoad.fetchPartsParallel(
+                    getParts("src/resources.zip", 1, parts),
+                    4,
+                    (doneParts, totalParts) => {
+                        updateProgress("RETURNING GEARS...", Math.floor((doneParts / totalParts) * 50));
+                    }
+                );
 
-    const baseFetch = window.fetch.bind(window);
-    window.fetch = async function (input, init) {
-        const targetUrl = typeof input === "string" ? input : (input && input.url) || "";
-        if (targetUrl.endsWith("resources.zip")) {
-            return baseFetch(mergedUrl, init);
-        }
-        return baseFetch(input, init);
-    };
+                const baseFetch = window.fetch.bind(window);
+                window.fetch = async function (input, init) {
+                    const targetUrl = typeof input === "string" ? input : (input && input.url) || "";
+                    if (targetUrl.endsWith("resources.zip")) {
+                        return baseFetch(mergedUrl, init);
+                    }
+                    return baseFetch(input, init);
+                };
 
-    const zipRes = await baseFetch(mergedUrl);
-    if (!zipRes.ok) throw new Error("Failed to read merged archive");
-    const zipBuf = await zipRes.arrayBuffer();
+                const zipRes = await baseFetch(mergedUrl);
+                if (!zipRes.ok) throw new Error("Failed to read merged archive");
+                const zipBuf = await zipRes.arrayBuffer();
 
-    map = await window.HRYFastLoad.extractZipYielding(zipBuf, (done, totalFiles) => {
-        const pct = 50 + Math.floor((done / totalFiles) * 50);
-        updateProgress("BOOTING UP ARCHIVE...", pct);
-    });
+                map = await window.HRYFastLoad.extractZipYielding(zipBuf, (done, totalFiles) => {
+                    const pct = 50 + Math.floor((done / totalFiles) * 50);
+                    updateProgress("BOOTING UP ARCHIVE...", pct);
+                });
 
-    await intercept();
+                await intercept();
 
-    const script = document.createElement("script");
-    script.src = "src/Runtime.js";
-    script.onload = () => {
-        new Runtime("MMFCanvas", runtimecanvas);
-    };
-    document.getElementById("MMFCanvas").style.display = "block";
-    document.getElementById("selection").style.display = "none";
-    document.title = gametitle;
-    document.head.appendChild(script);
-} catch (err) {
-    document.getElementById("stage").innerHTML = "ERROR: " + (err && err.message ? err.message : "LOADING ARCHIVE...");
-    console.error(err);
-}
+                const script = document.createElement("script");
+                script.src = "src/Runtime.js";
+                script.onload = () => {
+                    new Runtime("MMFCanvas", runtimecanvas);
+                };
+                document.getElementById("MMFCanvas").style.display = "block";
+                document.getElementById("selection").style.display = "none";
+                document.title = gametitle;
+                document.head.appendChild(script);
+            } catch (err) {
+                document.getElementById("stage").innerHTML = "ERROR: " + (err && err.message ? err.message : "LOADING ARCHIVE...");
+                console.error(err);
+            }
         };
     </script>
 </body>

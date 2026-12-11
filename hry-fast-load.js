@@ -10,7 +10,7 @@
         while (nextIndex < parts.length) {
           const idx = nextIndex++;
           const part = parts[idx];
-          const res = await fetch(part);
+          const res = await fetch(part, { cache: "no-store" });
           if (!res.ok) throw new Error(`HTTP ${res.status} on ${part}`);
           const buf = await res.arrayBuffer();
           if (!buf.byteLength) throw new Error(`Empty file: ${part}`);
