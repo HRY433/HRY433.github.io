@@ -1,0 +1,15 @@
+{
+  "_help": "Each achievement id must be unique across ALL games. gamerscore is the points it gives. icon is optional (image path). secret:true hides the title/description until unlocked. A game unlocks one with: parent.postMessage({ type: 'HRY_ACHIEVEMENT', id: 'fnaf1-night1' }, '*')",
+  "games": [
+    {
+      "id": "fnaf1",
+      "title": "Five Nights at Freddy's",
+      "icon": "games/fnaf1/icon.png",
+      "achievements": [
+        { "id": "fnaf1-night1", "title": "Night One (SAMPLE)", "description": "Survive your first night.", "gamerscore": 10, "icon": "" },
+        { "id": "fnaf1-night5", "title": "Five Nights (SAMPLE)", "description": "Survive night 5.", "gamerscore": 50, "icon": "" },
+        { "id": "fnaf1-secret", "title": "Secret (SAMPLE)", "description": "Hidden until unlocked.", "gamerscore": 25, "icon": "", "secret": true }
+      ]
+    }
+  ]
+}

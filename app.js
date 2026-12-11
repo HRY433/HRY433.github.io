@@ -17,6 +17,23 @@
   const AVATAR_MAX_DIM = 160;
   const AVATAR_JPEG_QUALITY = 0.82;
 
+  // Brand/logo shown top-right of the Games home screen. Leave "" to show the placeholder, or set e.g. "logo.png".
+  const BRAND_LOGO = "";
+
+  // Set this to an image path (e.g. "backgrounds/city.jpg") to use it as the Games-screen background.
+  // Leave "" to use the colour preset / uploaded image from Settings.
+  const BG_IMAGE = "";
+
+  // Games-screen background presets (c1 = bright, c2 = deep). Add your own here.
+  const BG_PRESETS = [
+    { id: "green",  label: "Classic Green",  c1: "#57b047", c2: "#3f8a3d" },
+    { id: "orange", label: "Orange",         c1: "#e98a4c", c2: "#c4622a" },
+    { id: "blue",   label: "Blue",           c1: "#4797e0", c2: "#2f72bf" },
+    { id: "purple", label: "Purple",         c1: "#a07fe6", c2: "#7c58c6" },
+    { id: "gold",   label: "Gold",           c1: "#f5b81c", c2: "#cf8f08" },
+    { id: "silver", label: "Silver",         c1: "#b4bcc5", c2: "#848e99" },
+  ];
+
   // Preset images inside avatars/ folder (add your own files in avatars/ and list them here)
   const AVATAR_PRESETS = [
     { label: "Default Orb", src: "" },
@@ -52,6 +69,8 @@
     star:    '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.6l6.1-.8z"/>',
     starfill:'<path fill="currentColor" d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.6l6.1-.8z"/>',
     clock:   '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    stick:   '<circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.2V14M5.5 19.5h13L17 14H7z"/>',
+    trophy:  '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5v1.5A3 3 0 0 0 8 10.5M16 6h3.5v1.5A3 3 0 0 1 16 10.5M12 13v4M8.5 20h7M10 17h4"/>',
     globe:   '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   };
 
@@ -76,6 +95,14 @@
     saves: store.get("saves", {}),
     user: store.get("accountUser", "Player"),
     avatar: store.get("avatar", ""),
+    bg: store.get("bg", "green"),
+    bgImg: store.get("bgImg", ""),
+    unlocked: store.get("unlocked", {}),   // { achievementId: unlockTimestamp }
+    ach: [],                               // from achievements.json
+    achGame: "all",
+    achSel: null,
+    view: "home",      // Games blade: "home" | "library"
+    menuSel: 0,
     busyId: null,
     activeGame: null,
   };
@@ -96,6 +123,7 @@
             const data = snap.data();
             if (data.saves) { state.saves = { ...state.saves, ...data.saves }; store.set("saves", state.saves); }
             if (Array.isArray(data.downloaded)) { state.downloaded = data.downloaded; store.set("downloaded", state.downloaded); }
+            if (data.unlocked && typeof data.unlocked === "object") { state.unlocked = { ...state.unlocked, ...data.unlocked }; store.set("unlocked", state.unlocked); }
             if (typeof data.avatar === "string") { state.avatar = data.avatar; store.set("avatar", state.avatar); }
           }
         } catch (_) {}
@@ -210,12 +238,14 @@
     store.set("saves", state.saves);
     store.set("downloaded", state.downloaded);
     store.set("avatar", state.avatar);
+    store.set("unlocked", state.unlocked);
     if (db && uid) {
       try {
         await db.collection("users").doc(uid).set({
           saves: state.saves,
           downloaded: state.downloaded,
-          avatar: state.avatar
+          avatar: state.avatar,
+          unlocked: state.unlocked
         }, { merge: true });
       } catch (_) {}
     }
@@ -365,7 +395,7 @@
     els[b.id] = { blade, tab, panel };
   });
 
-  function badge(letter) { return h("span", { class: `bb ${letter.toLowerCase()}`, "aria-hidden": "true" }, letter); }
+  function badge(letter, off) { return h("span", { class: `bb ${letter.toLowerCase()}` + (off ? " off" : ""), "aria-hidden": "true" }, letter); }
   function hint(letter, text, onClick) {
     const b = h("button", { class: "hint", type: "button" }, badge(letter), text);
     b.addEventListener("click", onClick);
@@ -503,6 +533,311 @@
     }
   }
 
+  // ---------- Games blade (Xbox 360 style home + library) ----------
+  const libCount = () => state.games.filter((g) => isDownloaded(g.id)).length;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+  const HOME_ITEMS = [
+    { label: "Games Library", icon: "stick",   desc: () => `Browse and play the ${plural(libCount(), "game")} in your library.`, act: () => openLibrary("all") },
+    { label: "Achievements",  icon: "trophy",  desc: () => "Track your gaming accomplishments.",                                  act: () => openAchievements() },
+    { label: "Played Games",  icon: "gamepad", desc: () => "Pick up where you left off.",                                         act: () => openLibrary("recent") },
+  ];
+
+  // ----- achievements -----
+  const achList = (gameId) => state.ach.filter((g) => gameId === "all" || g.id === gameId)
+    .flatMap((g) => (g.achievements || []).map((a) => ({ ...a, gameId: g.id, gameTitle: g.title })));
+  function achTotals(gameId) {
+    let n = 0, u = 0, tot = 0, got = 0;
+    achList(gameId).forEach((a) => { const gs = a.gamerscore | 0; n++; tot += gs; if (state.unlocked[a.id]) { u++; got += gs; } });
+    return { n, u, tot, got };
+  }
+  function openAchievements() { state.view = "achievements"; state.achGame = "all"; state.achSel = null; tick(780, 0.08); refresh(); }
+  function toast(a) {
+    const t = h("div", { class: "toast", role: "status" }, badge("G"), h("div", {}, h("strong", {}, "Achievement unlocked"), h("span", {}, `${a.title} \u00b7 ${a.gamerscore | 0}G`)));
+    document.body.append(t); tick(900, 0.12);
+    setTimeout(() => t.classList.add("out"), 3600); setTimeout(() => t.remove(), 4200);
+  }
+  function unlockAchievement(id) {
+    if (!id || state.unlocked[id]) return;
+    const a = achList("all").find((x) => x.id === id);
+    if (!a) return;
+    state.unlocked[id] = Date.now();
+    syncAccountData(); toast(a);
+    if (state.blade === "games" && state.view === "achievements") refresh();
+  }
+  window.HRY = Object.assign(window.HRY || {}, { unlockAchievement });
+  // Games (same-origin iframes) call: parent.postMessage({ type: "HRY_ACHIEVEMENT", id: "fnaf1-night1" }, "*")
+  window.addEventListener("message", (e) => {
+    if (e.origin !== location.origin) return;
+    const m = e.data;
+    if (m && m.type === "HRY_ACHIEVEMENT" && m.id) unlockAchievement(String(m.id));
+  });
+
+  function openLibrary(filter) {
+    state.view = "library";
+    state.filter = filter || "all";
+    const list = poolForBlade("games");
+    state.sel = list[0] ? list[0].id : state.sel;
+    tick(780, 0.08);
+    refresh();
+  }
+  function backHome() { state.view = "home"; tick(480, 0.07); refresh(); }
+
+  function xorb(letter, label, onClick, side) {
+    const on = !!label;
+    const o = h("button", { class: "xo" + (on ? "" : " dis"), type: "button", disabled: !on },
+      side === "r" ? [label || "", badge(letter, !on)] : [badge(letter, !on), label || ""]);
+    // h() only appends single nodes; re-append in order
+    o.replaceChildren(...(side === "r" ? [label ? document.createTextNode(label) : null, badge(letter, !on)] : [badge(letter, !on), label ? document.createTextNode(label) : null]).filter(Boolean));
+    if (on && onClick) o.addEventListener("click", onClick);
+    return o;
+  }
+
+  function gamesFoot() {
+    const lib = state.view === "library", ach = state.view === "achievements";
+    const list = lib ? poolForBlade("games") : [];
+    const cur = lib ? currentGame(list) : null;
+    const left = h("div", { class: "xf-col l" },
+      xorb("Y", lib ? "Download Games" : "", () => go("market"), "l"),
+      xorb("X", lib ? (cur ? (isFav(cur.id) ? "Unfavorite" : "Favorite") : "") : "Settings", lib ? () => cur && toggleFav(cur.id) : () => go("settings"), "l"));
+    const right = h("div", { class: "xf-col r" },
+      xorb("B", lib || ach ? "Back" : "", backHome, "r"),
+      xorb("A", ach ? "" : lib ? (cur ? "Play" : "") : "Select", activateSelection, "r"));
+    return h("div", { class: "foot xfoot" }, left, right);
+  }
+
+  function activateSelection() {
+    if (state.blade !== "games") return;
+    if (state.view === "home") { const it = HOME_ITEMS[state.menuSel]; if (it) it.act(); return; }
+    const g = currentGame(poolForBlade("games"));
+    if (g && g.url) openGame(g);
+  }
+
+  function brandBlock() {
+    const wrap = h("div", { class: "brand", "aria-hidden": "true" });
+    if (BRAND_LOGO) {
+      wrap.append(h("img", { src: BRAND_LOGO, alt: "" }));
+    } else {
+      wrap.classList.add("ph");
+      wrap.append(h("span", { class: "b-orb" }, "LOGO"), h("span", { class: "b-word" }, "PLACEHOLDER"));
+    }
+    return wrap;
+  }
+
+  function buildGamesHome() {
+    const played = Object.keys(state.played).filter((id) => isDownloaded(id)).length;
+    const nameIn = h("input", { class: "name-input", type: "text", maxlength: "24", value: state.user, "aria-label": "Player name" });
+    nameIn.addEventListener("change", (e) => {
+      state.user = e.target.value.trim() || "Player";
+      store.set("accountUser", state.user);
+    });
+    const stars = h("span", { class: "stars", "aria-label": `${Math.min(5, played)} of 5` });
+    for (let i = 0; i < 5; i++) stars.append(icon(i < Math.min(5, played) ? "starfill" : "star"));
+    const card = h("div", { class: "pcard" },
+      h("div", { class: "pbar" }, nameIn),
+      h("div", { class: "pbody" },
+        renderAvatarOrb(),
+        h("div", { class: "pstats" },
+          h("div", {}, h("span", {}, "Rep"), stars),
+          h("div", {}, h("span", {}, h("b", { class: "gdot" }, "G"), "amerscore"), h("em", {}, String(achTotals("all").got))),
+          h("div", {}, h("span", {}, "Zone"), h("em", {}, uid ? "Cloud" : "Local")))));
+
+    state.menuSel = Math.max(0, Math.min(HOME_ITEMS.length - 1, state.menuSel));
+    const menu = h("div", { class: "mlist", role: "listbox", "aria-label": "Games menu", style: `--sel:${state.menuSel}` });
+    HOME_ITEMS.forEach((it, i) => {
+      const r = h("button", { class: "mrow" + (i === state.menuSel ? " sel" : i === state.menuSel - 1 ? " above" : i === state.menuSel + 1 ? " below" : ""), type: "button", role: "option", "aria-selected": String(i === state.menuSel) },
+        icon(it.icon), h("span", {}, it.label));
+      r.addEventListener("click", () => {
+        if (i === state.menuSel) it.act();
+        else { state.menuSel = i; tick(520, 0.05); refresh(); }
+      });
+      menu.append(r);
+    });
+
+    const cur = HOME_ITEMS[state.menuSel];
+    return h("div", { class: "body xhome" },
+      h("div", { class: "xl" }, card, menu),
+      h("div", { class: "xr" }, brandBlock(), h("p", { class: "mdesc" }, cur.desc())));
+  }
+
+  function buildGamesLibrary() {
+    const tabs = h("div", { class: "xtabs", role: "tablist" },
+      ...[["all", "All Games"], ["recent", "Recently Played"], ["fav", "Favorites"]].map(([k, t]) => {
+        const b = h("button", { class: "xtab" + (state.filter === k ? " on" : ""), type: "button", role: "tab", "aria-selected": String(state.filter === k) }, t);
+        b.addEventListener("click", () => { state.filter = k; const l = poolForBlade("games"); state.sel = l[0] ? l[0].id : state.sel; tick(560, 0.05); refresh(); });
+        return b;
+      }));
+    const list = poolForBlade("games");
+    if (state.error) return h("div", { class: "body xlib" }, tabs, h("p", { class: "err" }, icon("info"), "Couldn't load games.json."));
+    if (!list.length) {
+      const msg = state.filter === "all" ? "Your library is empty. Press Y to open the Marketplace and download a game."
+        : state.filter === "fav" ? "No favorites yet. Select a game and press X to favorite it."
+        : "You haven't played anything yet.";
+      return h("div", { class: "body xlib" }, tabs, h("p", { class: "empty" }, icon("info"), msg));
+    }
+    const cur = currentGame(list);
+    const idx = list.indexOf(cur);
+    const rows = h("div", { class: "xlist", role: "listbox", "aria-label": "My Games" });
+    list.forEach((g) => {
+      const r = h("button", { class: "xrow" + (g === cur ? " sel" : ""), type: "button", role: "option", "aria-selected": String(g === cur), "data-id": g.id },
+        renderGameThumb(g), h("span", { class: "nm" }, g.title), isFav(g.id) ? icon("starfill", "fv") : null);
+      r.addEventListener("click", () => {
+        if (g === cur) { if (g.url) openGame(g); }
+        else { state.sel = g.id; tick(520, 0.05); refresh(); }
+      });
+      rows.append(r);
+    });
+    const play = h("button", { class: "xplay", type: "button", id: "play", disabled: !cur.url }, icon("play"), "Play");
+    play.addEventListener("click", () => openGame(cur));
+    const card = h("aside", { class: "xcard" },
+      h("div", { class: "xc-h" }, cur.tag || "Game"),
+      h("div", { class: "xc-top" }, renderGameThumb(cur),
+        h("div", { class: "xc-t" }, h("strong", {}, cur.title), cur.by ? h("span", {}, cur.by) : null, cur.players ? h("span", {}, cur.players) : null)),
+      h("div", { class: "xc-h" }, "Description"),
+      h("div", { class: "xc-d" }, h("p", {}, cur.description || "No description."), play));
+    return h("div", { class: "body xlib" }, tabs,
+      h("div", { class: "xgrid" },
+        h("div", { class: "xl2" }, rows, h("p", { class: "xcount" }, `${idx + 1} of ${list.length}`)),
+        card));
+  }
+
+  function buildGamesAchievements() {
+    const games = [{ id: "all", title: "All Games", icon: "" }, ...state.ach];
+    const cur = games.find((g) => g.id === state.achGame) || games[0];
+    const t = achTotals(cur.id);
+    const list = achList(cur.id);
+    const sel = list.find((a) => a.id === state.achSel) || null;
+
+    const left = h("div", { class: "agames", role: "listbox", "aria-label": "Games" },
+      ...games.map((g) => {
+        const b = h("button", { class: "agame" + (g.id === cur.id ? " sel" : ""), type: "button", role: "option", "aria-selected": String(g.id === cur.id), title: g.title },
+          g.id === "all" ? h("span", { class: "thumb big" }, icon("trophy")) : renderGameThumb({ icon: g.icon }));
+        b.firstChild.classList.add("big");
+        b.append(h("span", { class: "agt" }, g.title));
+        b.addEventListener("click", () => { state.achGame = g.id; state.achSel = null; tick(520, 0.05); refresh(); });
+        return b;
+      }));
+
+    const sum = h("div", { class: "asum" },
+      h("div", {}, h("strong", {}, cur.title), h("span", {}, plural(t.n, "achievement"))),
+      h("div", { class: "ascore" }, `${t.got} / ${t.tot}`, h("b", { class: "gdot" }, "G")));
+
+    let grid;
+    if (!list.length) {
+      grid = h("p", { class: "empty" }, icon("info"), state.ach.length ? "No achievements for this game yet." : "No achievements yet. Add them to achievements.json.");
+    } else {
+      grid = h("div", { class: "agrid" }, ...list.map((a) => {
+        const got = !!state.unlocked[a.id];
+        const b = h("button", { class: "atile" + (got ? " got" : " lock") + (sel && sel.id === a.id ? " on" : ""), type: "button", "aria-label": a.title });
+        const inner = h("span", { class: "ai" });
+        if (isImageSrc(a.icon)) { const im = h("img", { src: a.icon, alt: "" }); im.addEventListener("error", () => inner.replaceChildren(icon("trophy"))); inner.append(im); }
+        else inner.append(icon("trophy"));
+        b.append(inner);
+        b.addEventListener("click", () => { state.achSel = a.id; tick(520, 0.05); refresh(); });
+        return b;
+      }));
+    }
+
+    let detail = null;
+    if (sel) {
+      const got = state.unlocked[sel.id], hide = sel.secret && !got;
+      detail = h("div", { class: "adetail" },
+        h("strong", {}, hide ? "Secret achievement" : sel.title),
+        h("span", {}, hide ? "Keep playing to find out how to unlock this." : (sel.description || "")),
+        h("em", {}, `${sel.gamerscore | 0}G \u00b7 ${got ? "Unlocked " + new Date(got).toLocaleDateString() : "Locked"}`));
+    }
+    return h("div", { class: "body xach" }, left, h("div", { class: "aright" }, sum, grid, detail));
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (state.activeGame || state.blade !== "games") return;
+    const t = e.target;
+    if (t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
+    const k = e.key;
+    if (state.view === "home") {
+      if (k === "ArrowDown" || k === "ArrowUp") {
+        const n = HOME_ITEMS.length;
+        state.menuSel = (state.menuSel + (k === "ArrowDown" ? 1 : n - 1)) % n;
+        tick(520, 0.05); refresh(); e.preventDefault();
+      } else if (k === "Enter") { activateSelection(); e.preventDefault(); }
+    } else if (state.view === "achievements") {
+      const games = ["all", ...state.ach.map((g) => g.id)], j = Math.max(0, games.indexOf(state.achGame));
+      if (k === "ArrowDown" || k === "ArrowUp") {
+        state.achGame = games[(j + (k === "ArrowDown" ? 1 : games.length - 1)) % games.length]; state.achSel = null;
+        tick(520, 0.05); refresh(); e.preventDefault();
+      } else if (k === "Escape" || k === "Backspace") { backHome(); e.preventDefault(); }
+    } else {
+      const list = poolForBlade("games");
+      const i = list.indexOf(currentGame(list));
+      if (k === "ArrowDown" || k === "ArrowUp") {
+        const n = list.length; if (!n) return;
+        state.sel = list[(i + (k === "ArrowDown" ? 1 : n - 1)) % n].id;
+        tick(520, 0.05); refresh(); e.preventDefault();
+        const el = els.games.panel.querySelector(".xrow.sel"); if (el) el.scrollIntoView({ block: "nearest" });
+      } else if (k === "ArrowLeft" || k === "ArrowRight") {
+        const ks = ["all", "recent", "fav"], j = ks.indexOf(state.filter);
+        state.filter = ks[(j + (k === "ArrowRight" ? 1 : 2)) % 3];
+        const l = poolForBlade("games"); state.sel = l[0] ? l[0].id : state.sel;
+        tick(560, 0.05); refresh(); e.preventDefault();
+      } else if (k === "Enter") { activateSelection(); e.preventDefault(); }
+      else if (k === "Escape" || k === "Backspace") { backHome(); e.preventDefault(); }
+    }
+  });
+
+  const bgPreset = () => BG_PRESETS.find((p) => p.id === state.bg) || (state.bg === "image" ? BG_PRESETS[0] : BG_PRESETS[0]);
+  function applyBg() {
+    const p = bgPreset();
+    dash.style.setProperty("--gc1", p.c1);
+    dash.style.setProperty("--gc2", p.c2);
+  }
+  function applyBgToPanel(panel) {
+    const src = BG_IMAGE ? BG_IMAGE : (state.bg === "image" && isImageSrc(state.bgImg) ? state.bgImg : "");
+    panel.classList.toggle("has-img", !!src);
+    if (src) panel.style.setProperty("--bgimg", `url("${src}")`); else panel.style.removeProperty("--bgimg");
+  }
+  // Large cover image (kept small enough for localStorage).
+  function resizeBgFile(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onerror = () => reject(r.error);
+      r.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("decode"));
+        img.onload = () => {
+          const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.72));
+        };
+        img.src = String(r.result || "");
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  function bgBox() {
+    const sel = h("select", { "aria-label": "Background colour" },
+      ...BG_PRESETS.map((p) => h("option", { value: p.id, selected: state.bg === p.id }, p.label)),
+      h("option", { value: "image", selected: state.bg === "image" }, "Custom image"));
+    sel.addEventListener("change", () => {
+      state.bg = sel.value; store.set("bg", state.bg); applyBg();
+      if (state.bg === "image" && !state.bgImg) note.textContent = "Choose an image below.";
+      refresh(); tick(700, 0.08);
+    });
+    const note = h("span", { class: "note" });
+    const up = h("input", { type: "file", accept: "image/*" });
+    up.addEventListener("change", async () => {
+      const f = up.files && up.files[0]; if (!f) return;
+      note.textContent = "Resizing...";
+      try { state.bgImg = await resizeBgFile(f); state.bg = "image"; store.set("bgImg", state.bgImg); store.set("bg", "image"); applyBg(); refresh(); }
+      catch (_) { note.textContent = "Couldn't use that image."; }
+    });
+    const rm = h("button", { class: "btn sec", type: "button" }, "Remove image");
+    rm.addEventListener("click", () => { state.bgImg = ""; if (state.bg === "image") state.bg = "green"; store.set("bgImg", ""); store.set("bg", state.bg); applyBg(); refresh(); });
+    return h("div", { class: "avatar-box" }, sel, up, state.bgImg ? rm : null, note);
+  }
+
   function build(id) {
     const b = BLADES.find((x) => x.id === id);
     let body;
@@ -517,31 +852,7 @@
       );
       body = h("div", { class: "body" }, banner, gamesView(state.games, "No games listed in games.json.", "market"));
     } else if (id === "games") {
-      const lib = poolForBlade("games");
-      const profile = h("div", { class: "profile" },
-        renderAvatarOrb(),
-        h("div", { class: "pi" },
-          h("input", {
-            class: "name-input", type: "text", maxlength: "24", value: state.user,
-            "aria-label": "Player name"
-          }),
-          h("span", {}, `${lib.length} in library · ${uid ? "Cloud synced" : "Local profile"}`)
-        )
-      );
-      profile.querySelector(".name-input").addEventListener("change", (e) => {
-        state.user = e.target.value.trim() || "Player";
-        store.set("accountUser", state.user);
-      });
-      const filters = h("div", { class: "filters" },
-        ...[["all", "All games"], ["recent", "Recently played"], ["fav", "Favorites"]].map(([k, t]) => {
-          const p = h("button", { class: "pill" + (state.filter === k ? " on" : ""), type: "button" }, t);
-          p.addEventListener("click", () => { state.filter = k; tick(560, 0.05); refresh(); });
-          return p;
-        }));
-      body = h("div", { class: "body" },
-        profile,
-        filters,
-        gamesView(lib, "Your library is empty. Open Marketplace and download a game first.", "library"));
+      body = state.view === "library" ? buildGamesLibrary() : state.view === "achievements" ? buildGamesAchievements() : buildGamesHome();
     } else if (id === "search") {
       const input = h("input", { class: "search", type: "search", placeholder: "Search all games", value: state.query });
       const host = h("div", {}, gamesView(visibleGames("search"), "No games match that search.", "market"));
@@ -596,13 +907,20 @@
         h("div", { class: "sec-box" }, "Account & Cloud Saves"),
         h("div", { class: "acc-card" }, uIn, cIn, goAcc),
         status,
+        h("div", { class: "sec-box" }, "Background (Games screen)"),
+        bgBox(),
         h("div", { class: "sec-box" }, "Display & Touch Controls"),
         toggle("Enable touch screen overlay for all games", "Only shows keys configured per game (like TAB for FNaF World)", "touchAll"),
         toggle("Menu sounds", "Small clicks when you move around", "sound"),
         toggle("Reduce motion", "Turn off sliding and background movement", "reduce"));
     }
 
-    els[id].panel.replaceChildren(head(b), body, foot(id));
+    els[id].panel.dataset.view = id === "games" ? state.view : "";
+    if (id === "games") applyBgToPanel(els[id].panel);
+    if (id === "games") {
+      const t = state.view === "library" ? "My Games" : state.view === "achievements" ? "Achievements" : "Games";
+      els[id].panel.replaceChildren(head({ title: t }), body, gamesFoot());
+    } else els[id].panel.replaceChildren(head(b), body, foot(id));
   }
 
   function refresh() { build(state.blade); }
@@ -627,7 +945,8 @@
   }
 
   function tintOf(n) {
-    const m = { market: ["#ff9933", "#b8330c"], games: ["#74d648", "#246e16"], search: ["#56b6f7", "#154f96"], settings: ["#a7b0ba", "#434c56"] }[state.blade] || ["#74d648", "#246e16"];
+    if (state.blade === "games") { const p = bgPreset(); return n === 2 ? p.c2 : p.c1; }
+    const m = { market: ["#ff9933", "#b8330c"], games: ["#63c04c", "#3a9636"], search: ["#56b6f7", "#154f96"], settings: ["#a7b0ba", "#434c56"] }[state.blade] || ["#74d648", "#246e16"];
     return m[n === 2 ? 1 : 0];
   }
 
@@ -661,6 +980,7 @@
     if (!els[id]) return;
     const changed = id !== state.blade;
     state.blade = id;
+    if (id === "games" && changed) state.view = "home";
     const idx = BLADES.findIndex((b) => b.id === id);
     BLADES.forEach((b, i) => {
       const { blade } = els[b.id];
@@ -676,7 +996,7 @@
     if (changed) tick(440, 0.08);
   }
 
-  function applyPrefs() { document.body.classList.toggle("reduce", !!state.reduce); }
+  function applyPrefs() { document.body.classList.toggle("reduce", !!state.reduce); applyBg(); }
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -694,4 +1014,8 @@
       refresh();
     })
     .catch(() => { state.error = true; refresh(); });
+  fetch("achievements.json?v=1", { cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => { if (d && Array.isArray(d.games)) { state.ach = d.games; refresh(); } })
+    .catch(() => {});
 })();
