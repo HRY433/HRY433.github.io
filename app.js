@@ -607,6 +607,27 @@
 
   function refresh() { build(state.blade); }
 
+  function drawBlades() {
+    if (!window.HRYBlades) return;
+    const idx = BLADES.findIndex((b) => b.id === state.blade);
+    BLADES.forEach((b, i) => {
+      if (i === idx) return;
+      const tab = els[b.id].blade.querySelector(".tab");
+      if (!tab) return;
+      const W = tab.clientWidth, H = tab.clientHeight;
+      if (!W || !H) return;
+      const dist = Math.abs(i - idx) - 1;            // 0 = next to the active blade
+      const rank = Math.max(0, 2 - dist);
+      const r = HRYBlades.inner(W, H, { id: "bl" + i, rank, sagScale: rank === 2 ? 0.9 : 1 });
+      let svg = tab.querySelector("svg");
+      if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); tab.insertBefore(svg, tab.firstChild); }
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.setAttribute("preserveAspectRatio", "none");
+      svg.innerHTML = "<defs>" + r.defs + "</defs>" + r.body;
+    });
+  }
+  window.addEventListener("resize", drawBlades);
+
   function go(id) {
     if (!els[id]) return;
     const changed = id !== state.blade;
@@ -622,6 +643,7 @@
     });
     dash.dataset.blade = id;
     build(id);
+    drawBlades();
     if (changed) tick(440, 0.08);
   }
 

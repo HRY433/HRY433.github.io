@@ -2,11 +2,11 @@
 @property --c2 { syntax: "<color>"; inherits: true; initial-value: #2a7a1c; }
 
 :root {
-  --rail: 64px;
-  --ov: calc(var(--rail) * .45);
+  --rail: 66px;
+  --ov: 40px;
   --gx: 24px;
-  --maskL: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 0H55Q100 500 55 1000H0Z'/%3E%3C/svg%3E");
-  --maskR: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='none'%3E%3Cpath d='M100 0H45Q0 500 45 1000H100Z'/%3E%3C/svg%3E");
+  --maskL: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 0H48Q100 120 100 500Q100 880 48 1000H0Z'/%3E%3C/svg%3E");
+  --maskR: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='none'%3E%3Cpath d='M100 0H52Q0 120 0 500Q0 880 52 1000H100Z'/%3E%3C/svg%3E");
   font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -37,24 +37,15 @@ svg.i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColo
   transition: flex-grow .45s cubic-bezier(.3,.7,.2,1), flex-basis .45s cubic-bezier(.3,.7,.2,1), margin-left .45s cubic-bezier(.3,.7,.2,1);
 }
 .blade.active { flex-grow: 1; flex-basis: 0; }
-.blade.left:not(:first-child) { margin-left: calc(var(--ov) * -1); }
-.blade.right { margin-left: calc(var(--ov) * -1); }
-.blade.active:not(:first-child) { margin-left: calc(var(--ov) * -1); }
-.blade.left:not(.active)  { filter: drop-shadow(4px 0 8px rgba(0,0,0,.38)); }
-.blade.right:not(.active) { filter: drop-shadow(-4px 0 8px rgba(0,0,0,.38)); }
+.blade.left:not(.active)  { filter: drop-shadow(3px 0 5px rgba(0,0,0,.3)); }
+.blade.right:not(.active) { filter: drop-shadow(-3px 0 5px rgba(0,0,0,.3)); }
 
 .tab {
-  all: unset; box-sizing: border-box; position: absolute; inset: 0; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 30% 0 0; color: #23272b;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0) 18%, rgba(0,0,0,.12) 50%, rgba(255,255,255,0) 82%, rgba(255,255,255,.65)),
-    linear-gradient(90deg, #7e848b 0%, #d8dce0 18%, #ffffff 48%, #dde1e5 70%, #99a0a8 100%);
-  -webkit-mask-image: var(--maskL); mask-image: var(--maskL);
-  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  all: unset; box-sizing: border-box; position: absolute; inset: 0; cursor: pointer; color: #3a3f45;
 }
-.blade.right .tab { padding: 0 0 0 30%; -webkit-mask-image: var(--maskR); mask-image: var(--maskR); }
-.tab .lbl { display: flex; align-items: center; }
+.tab svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.blade.right .tab svg { transform: scaleX(-1); }
+.tab .lbl { position: absolute; left: 0; right: 0; top: 22%; display: flex; justify-content: center; }
 .tab .lbl span { writing-mode: vertical-rl; font-size: 21px; font-weight: 600; letter-spacing: .05em; text-shadow: 0 1px 0 rgba(255,255,255,.8); }
 .blade.left .tab .lbl span { transform: rotate(180deg); }
 .blade.active .tab { display: none; }
@@ -71,8 +62,9 @@ svg.i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColo
   box-shadow: inset 0 14px 24px rgba(255,255,255,.22), inset 0 -18px 28px rgba(0,0,0,.35);
 }
 .blade.active .panel { display: flex; }
-.blade.active:not(:first-child) .panel { --pl: var(--ov); }
-.blade.active:not(:last-child) .panel { --pr: var(--ov); }
+.blade.active:not(:first-child) .panel { --pl: var(--ov); left: calc(var(--ov) * -1); }
+.blade.active:not(:last-child) .panel { --pr: var(--ov); right: calc(var(--ov) * -1); }
+.panel { inset: 0; }
 .panel::before {
   content: ""; position: absolute; inset: -35%; pointer-events: none; filter: blur(36px);
   background:
@@ -284,8 +276,7 @@ svg.i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColo
 }
 
 @media (max-width: 700px) {
-  :root { --rail: 44px; --gx: 14px; }
-  .tab { padding: 0 22% 0 0; }
+  :root { --rail: 46px; --ov: 28px; --gx: 14px; }
   .tab .lbl span { font-size: 17px; }
   .head { font-size: 21px; }
   .clock { font-size: 15px; }
