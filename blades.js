@@ -16,14 +16,14 @@
   // Body (outside the plate) brightness down the blade, by rank: 0 = outermost .. 2 = next to the active blade.
   const BODY = [
     [[0, 184], [0.115, 185], [0.51, 182], [0.74, 167], [0.93, 175], [1, 176]],
-    [[0, 216], [0.2, 215], [0.5, 213], [0.75, 211], [0.85, 207], [1, 203]],
-    [[0, 231], [0.2, 230], [0.5, 226], [0.75, 224], [0.85, 222], [1, 219]],
+    [[0, 212], [0.2, 211], [0.5, 209], [0.75, 207], [0.85, 203], [1, 199]],
+    [[0, 224], [0.2, 223], [0.5, 219], [0.75, 217], [0.85, 215], [1, 212]],
   ];
   // Tab plate brightness (starts at the plate top).
   const PLATE = [
     null,
     [[0.209, 168], [0.258, 177], [0.308, 189], [0.358, 202], [0.447, 203], [0.497, 197], [0.6, 193], [0.646, 187], [0.7, 186], [0.8, 186]],
-    [[0.209, 186], [0.258, 195], [0.308, 208], [0.388, 222], [0.447, 216], [0.517, 211], [0.6, 206], [0.667, 198], [0.8, 196]],
+    [[0.209, 182], [0.258, 191], [0.308, 204], [0.388, 218], [0.447, 212], [0.517, 207], [0.6, 202], [0.667, 194], [0.8, 192]],
   ];
   const TOP = [0.209, 0.209, 0.203];   // plate top (fraction of H) by rank; the active tab sits higher (ACTIVE_TOP)
   const ACTIVE_TOP = 0.167;
@@ -65,7 +65,7 @@
   function inner(R, H, o) {
     o = o || {};
     const id = o.id || "b0", rank = Math.max(0, Math.min(2, o.rank == null ? 0 : o.rank));
-    const K = SAG_K * (o.sagScale || 1), sc = R / 66, pitch = o.pitch || R;
+    const K = SAG_K * (o.sagScale || 1), sc = R / 66, pitch = o.pitch || (R * 0.72);
     const active = !!o.active, hasPlate = o.plate !== false && (rank > 0 || active);
     const E = (y) => edgeX(R, H, y, K);
     const NS = Math.max(60, Math.round(H / 12));
@@ -76,7 +76,10 @@
     const ridge = 7 * sc, neck = (active ? 0 : 11) * sc;
     const yTop = H * (active ? ACTIVE_TOP : TOP[rank]);
     const rn = 9 * sc, rc = 8 * sc;
-    const xo = (y) => E(y) - pitch + ridge + Math.max(0, pitch - neck - ridge) * smooth((y / H - S0) / (S1 - S0));
+    const xo = (y) => {
+      const raw = E(y) - pitch + ridge + Math.max(0, pitch - neck - ridge) * smooth((y / H - S0) / (S1 - S0));
+      return Math.max(2 * sc, Math.min(E(y) - neck - 2 * sc, raw));
+    };
     function outlineD() {
       let d = `M${f(E(0) - neck)} 0`;
       const yn = yTop - rn, nn = Math.max(6, Math.round(yn / H * NS));
@@ -138,7 +141,7 @@
       if (dm < 3) { if (active) continue; a = 1; col = `rgb(${EDGE_DARK},${EDGE_DARK},${EDGE_DARK})`; }
       else { const t = Math.min(1, (dm - 3) / 30), r = 1 - (1 - t) * (1 - t); a = (1 - EDGE_DARK / 190) * (1 - r) * rollAmp; }
       if (a < 0.004) continue;
-      if (active) {   // only above/below the open tab, where the silver meets the panel
+      if (active) {
         out += `<path d="${band(R, H, d0, d1, 24, K, 0, yTop - rn)}" fill="${col}" fill-opacity="${f(a)}"/>`;
         out += `<path d="${band(R, H, d0, d1, 24, K, H * S1, H)}" fill="${col}" fill-opacity="${f(a)}"/>`;
       } else {
@@ -155,13 +158,13 @@
     const tint = o.tint || "rgb(150,255,150)", ta = o.tintAmt == null ? 1 : o.tintAmt;
     defs += `<linearGradient id="${id}-tn" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">` +
       `<stop offset="0.5" stop-color="${tint}" stop-opacity="0"/>` +
-      `<stop offset="0.75" stop-color="${tint}" stop-opacity="${f(0.1 * ta)}"/>` +
-      `<stop offset="0.95" stop-color="${tint}" stop-opacity="${f(0.22 * ta)}"/></linearGradient>`;
+      `<stop offset="0.75" stop-color="${tint}" stop-opacity="${f(0.06 * ta)}"/>` +
+      `<stop offset="0.95" stop-color="${tint}" stop-opacity="${f(0.14 * ta)}"/></linearGradient>`;
     out += `<path d="${band(R, H, 0, R * 2.6, NS, K)}" fill="url(#${id}-tn)"/>`;
-    if (rank === 2 && !active) {   // coloured light spilling from the active panel onto the neighbouring blade's edge
+    if (rank === 2 && !active) {   // subtle coloured light spilling from the active panel onto the neighbouring blade's edge
       for (let k = 0; k < 8; k++) {
         const d0 = (3 + k * 1.8) * sc;
-        out += `<path d="${band(R, H, d0, d0 + 1.8 * sc, NS, K)}" fill="${tint}" fill-opacity="${f(0.34 * ta * (1 - k / 8) * (1 - k / 8))}"/>`;
+        out += `<path d="${band(R, H, d0, d0 + 1.8 * sc, NS, K)}" fill="${tint}" fill-opacity="${f(0.16 * ta * (1 - k / 8) * (1 - k / 8))}"/>`;
       }
     }
 

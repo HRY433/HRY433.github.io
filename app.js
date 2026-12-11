@@ -126,8 +126,6 @@
     );
   }
 
-  // Shrinks an uploaded image to a small square JPEG data URL so a synced avatar
-  // can never blow Firestore's 1 MiB-per-document limit (a plain phone photo easily would).
   function resizeImageFile(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -221,7 +219,6 @@
     }
   }
 
-  // Caches game assets AND split archive parts (.part1..20) if present
   async function downloadGame(g) {
     if (!g || !g.url || state.busyId === g.id) return;
     state.busyId = g.id;
@@ -256,7 +253,6 @@
     refresh();
   }
 
-  // ---------- embedded player & per-game touch overlay ----------
   const playerEl = document.getElementById("player");
   const pFrame = document.getElementById("pFrame");
   const pTitle = document.getElementById("pTitle");
@@ -298,7 +294,6 @@
 
   pFrame.addEventListener("load", () => {
     try {
-      // Hide duplicate in-game touch overlay if launcher's touch overlay is active
       if (state.touchAll && pFrame.contentDocument) {
         const dup = pFrame.contentDocument.getElementById("fnaf-touch-overlay");
         if (dup) dup.style.display = "none";
@@ -348,7 +343,6 @@
     }
   });
 
-  // ---------- blades ----------
   const root = document.getElementById("blades");
   const dash = document.getElementById("dash");
   root.replaceChildren();
@@ -643,7 +637,16 @@
       const isAct = i === idx;
       const dist = Math.abs(i - idx) - 1;            // 0 = next to the active blade
       const rank = isAct ? 2 : Math.max(1, 2 - dist);
-      const r = HRYBlades.inner(W, H, { id: "bl" + i, rank, sagScale: rank === 2 ? 0.9 : 1, tint: tintOf(), tint2: tintOf(2), tintAmt: 1.7, active: isAct });
+      const r = HRYBlades.inner(W, H, {
+        id: "bl" + i,
+        rank,
+        pitch: W * 0.72,
+        sagScale: rank === 2 ? 0.9 : 1,
+        tint: tintOf(),
+        tint2: tintOf(2),
+        tintAmt: 0.95,
+        active: isAct
+      });
       let svg = tab.querySelector("svg");
       if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); tab.insertBefore(svg, tab.firstChild); }
       svg.setAttribute("viewBox", "0 0 " + W + " " + H);
