@@ -642,7 +642,7 @@
       if (!W || !H) return;
       const isAct = i === idx;
       const dist = Math.abs(i - idx) - 1;            // 0 = next to the active blade
-      const rank = isAct ? 2 : Math.max(1, 2 - dist);
+      const rank = isAct ? 2 : Math.max(0, 2 - dist);
       const r = HRYBlades.inner(W, H, { id: "bl" + i, rank, sagScale: rank === 2 ? 0.9 : 1, tint: tintOf(), tint2: tintOf(2), tintAmt: 1.7, active: isAct });
       let svg = tab.querySelector("svg");
       if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); tab.insertBefore(svg, tab.firstChild); }
@@ -664,7 +664,7 @@
       blade.classList.toggle("left", i < idx);
       blade.classList.toggle("right", i > idx);
       blade.classList.toggle("adj-active", Math.abs(i - idx) === 1);
-      blade.style.zIndex = i < idx ? String(20 - i) : i > idx ? String(10 + i) : "1";
+      blade.style.zIndex = i === idx ? "30" : String(20 - Math.abs(i - idx));
     });
     dash.dataset.blade = id;
     build(id);
