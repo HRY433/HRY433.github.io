@@ -20,8 +20,44 @@
       "by": "Scott Cawthon",
       "icon": "games/fnaf1/icon.png",
       "banner": "games/fnaf1/banner.png",
-      "description": "Survive five nights watching the cameras and managing power.",
+      "description": "Welcome to your new summer job at Freddy Fazbear's Pizza, where kids and parents alike come for entertainment and food as far as the eye can see! The main attraction is Freddy Fazbear, of course; and his two friends. They are animatronic robots, programmed to please the crowds! The robots' behavior has become somewhat unpredictable at night however, and it was much cheaper to hire you as a security guard than to find a repairman. From your small office you must watch the security cameras carefully. You have a very limited amount of electricity that you're allowed to use per night (corporate budget cuts, you know). That means when you run out of power for the night- no more security doors and no more lights! If something isn't right- namely if Freddybear or his friends aren't in their proper places, you must find them on the monitors and protect yourself if needed! Can you survive five nights at Freddy's? For all the simplicity of the game’s controls and premise, Five Nights at Freddy‘s is frightening. It’s a fantastic example of how cleverness in design and subtlety can be used to make an experience terrifying. Simple still images and proper character design steal the show in this game, and show that Scott Cawthon knows quite a lot about the secret fears people feel when looking at creepy dolls and toys. It’s elegant in how it sows fear, and is a must-own for anyone who likes scary games.-Joel Couture This game was created using Clickteam Fusion! ",
       "url": "games/fnaf1/index.html",
+      "touchKeys": []
+    },
+    {
+      "id": "fnaf2",
+      "title": "Five Nights at Freddy's 2",
+      "tag": "Point n' Click",
+      "players": "1 player",
+      "by": "Scott Cawthon",
+      "icon": "games/fnaf2/icon.png",
+      "banner": "games/fnaf2/banner.png",
+      "description": "Welcome back to the new and improved Freddy Fazbear's Pizza! In Five Nights at Freddy's 2, the old and aging animatronics are joined by a new cast of characters. They are kid-friendly, updated with the latest in facial recognition technology, tied into local criminal databases, and promise to put on a safe and entertaining show for kids and grown-ups alike! What could go wrong? As the new security guard working nights, your job is to monitor cameras and make sure nothing goes wrong after-hours. The previous guard has complained about the characters trying to get into the office (he has since been moved to day-shift). So to make your job easier, you've been provided with your very own empty Freddy Fazbear head, which should fool the animatronic characters into leaving you alone if they should accidentally enter your office.",
+      "url": "games/fnaf2/fnaf2.html",
+      "touchKeys": []
+    },
+    {
+      "id": "fnaf3",
+      "title": "Five Nights at Freddy's 3",
+      "tag": "Point n' Click",
+      "players": "1 player",
+      "by": "Scott Cawthon",
+      "icon": "games/fnaf3/icon.png",
+      "banner": "games/fnaf3/banner.png",
+      "description": "Thirty years after Freddy Fazbear's Pizza closed it's doors, the events that took place there have become nothing more than a rumor and a childhood memory, but the owners of Fazbear's Fright: The Horror Attraction are determined to revive the legend and make the experience as authentic as possible for patrons, going to great lengths to find anything that might have survived decades of neglect and ruin. At first there were only empty shells, a hand, a hook, an old paper-plate doll, but then a remarkable discovery was made... The attraction now has one animatronic. ",
+      "url": "games/fnaf3/fnaf3.html",
+      "touchKeys": []
+    },
+    {
+      "id": "fnaf1",
+      "title": "Five Nights at Freddy's 4",
+      "tag": "Point n' Click",
+      "players": "1 player",
+      "by": "Scott Cawthon",
+      "icon": "games/fnaf4/icon.png",
+      "banner": "games/fnaf4/banner.png",
+      "description": "This time, the terror has followed you home. In this last chapter of the Five Nights at Freddy's original story, you must once again defend yourself against Freddy Fazbear, Chica, Bonnie, Foxy, and even worse things that lurk in the shadows. Playing as a child whose role is yet unknown, you must safeguard yourself until 6am by watching the doors, as well as warding off unwanted creatures that may venture into your closet or onto the bed behind you. You have only a flashlight to protect yourself. It will scare away things that may be creeping at the far end of the hallways, but be careful, and listen. If something has crept too close, then shining lights in its eyes will be your end.",
+      "url": "games/fnaf4/fnaf4.html",
       "touchKeys": []
     }
   ]
