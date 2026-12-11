@@ -113,11 +113,27 @@
       out += `<path d="${poly}" fill="url(#${id}-pt)"/>`;
     }
 
+    // ----- active blade: open plate filled with the screen colour (same ramp as the panel) + gloss -----
+    if (active) {
+      const c1 = o.tint || "#74d648", c2 = o.tint2 || "#246e16";
+      defs += `<linearGradient id="${id}-ac" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>` +
+        `<linearGradient id="${id}-gl" gradientUnits="userSpaceOnUse" x1="0" y1="${f(yTop)}" x2="0" y2="${f(H * S1)}"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".18" stop-color="#fff" stop-opacity=".1"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+        `<radialGradient id="${id}-bb" gradientUnits="userSpaceOnUse" cx="${f(R * 0.42)}" cy="${f(H * 0.64)}" r="${f(R * 0.75)}" gradientTransform="translate(${f(R * 0.42)} ${f(H * 0.64)}) scale(1 1.9) translate(${f(-R * 0.42)} ${f(-H * 0.64)})"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+      let poly = O + `L${f(E(H) + 8 * sc)} ${f(H)}`;
+      for (let i = NS; i >= 0; i--) { const y = H * i / NS; poly += `L${f(E(y) + 8 * sc)} ${f(y)}`; }
+      poly += "Z";
+      out += `<clipPath id="${id}-cp"><path d="${poly}"/></clipPath><g clip-path="url(#${id}-cp)">` +
+        `<rect x="${f(left)}" y="0" width="${f(R * 3)}" height="${H}" fill="url(#${id}-ac)"/>` +
+        `<rect x="${f(left)}" y="${f(yTop)}" width="${f(R * 3)}" height="${f(H * S1 - yTop)}" fill="url(#${id}-gl)"/>` +
+        `<rect x="${f(left)}" y="${f(H * 0.5)}" width="${f(R * 3)}" height="${f(H * 0.3)}" fill="url(#${id}-bb)"/></g>`;
+    }
+
     // ----- roll-off shading at the right edge (inactive blades only; the active blade is lit) -----
     const rollAmp = active ? 0.27 : 1;
     const nStrips = Math.ceil(ROLL * sc / (STRIP * sc)) + 1;
     for (let k = 0; k < nStrips; k++) {
       const d0 = k * STRIP * sc, d1 = d0 + STRIP * sc, dm = (d0 + d1) / 2 / sc;
+      if (active) continue;
       let a, col = "#000";
       if (dm < 3) { if (active) continue; a = 1; col = `rgb(${EDGE_DARK},${EDGE_DARK},${EDGE_DARK})`; }
       else { const t = Math.min(1, (dm - 3) / 30), r = 1 - (1 - t) * (1 - t); a = (1 - EDGE_DARK / 190) * (1 - r) * rollAmp; }
@@ -132,15 +148,22 @@
 
     // ----- plate outline line -----
     if (hasPlate) {
-      out += `<path d="${O}" fill="none" stroke="rgb(96,98,102)" stroke-opacity="${active ? 0.55 : 0.9}" stroke-width="${f(1.7 * sc)}" stroke-linejoin="round"/>`;
+      out += `<path d="${O}" fill="none" stroke="${active ? (o.tint2 || "#246e16") : "rgb(96,98,102)"}" stroke-opacity="${active ? 0.9 : 0.9}" stroke-width="${f(1.7 * sc)}" stroke-linejoin="round"/>`;
     }
 
     // ----- cooler/greener reflection toward the bottom -----
+    const tint = o.tint || "rgb(150,255,150)", ta = o.tintAmt == null ? 1 : o.tintAmt;
     defs += `<linearGradient id="${id}-tn" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">` +
-      `<stop offset="0.55" stop-color="rgb(150,255,150)" stop-opacity="0"/>` +
-      `<stop offset="0.75" stop-color="rgb(150,255,150)" stop-opacity="0.045"/>` +
-      `<stop offset="0.9" stop-color="rgb(150,255,150)" stop-opacity="0.09"/></linearGradient>`;
+      `<stop offset="0.5" stop-color="${tint}" stop-opacity="0"/>` +
+      `<stop offset="0.75" stop-color="${tint}" stop-opacity="${f(0.1 * ta)}"/>` +
+      `<stop offset="0.95" stop-color="${tint}" stop-opacity="${f(0.22 * ta)}"/></linearGradient>`;
     out += `<path d="${band(R, H, 0, R * 2.6, NS, K)}" fill="url(#${id}-tn)"/>`;
+    if (rank === 2 && !active) {   // coloured light spilling from the active panel onto the neighbouring blade's edge
+      for (let k = 0; k < 8; k++) {
+        const d0 = (3 + k * 1.8) * sc;
+        out += `<path d="${band(R, H, d0, d0 + 1.8 * sc, NS, K)}" fill="${tint}" fill-opacity="${f(0.34 * ta * (1 - k / 8) * (1 - k / 8))}"/>`;
+      }
+    }
 
     return { defs, body: out, edgeX: E, outline: O, yTop, xo };
   }

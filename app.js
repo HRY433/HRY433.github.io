@@ -607,18 +607,43 @@
 
   function refresh() { build(state.blade); }
 
+  function drawWalls() {
+    const host = document.getElementById("blades");
+    ["l", "r"].forEach((side) => {
+      let w = host.querySelector(".wall." + side);
+      if (!w) {
+        w = document.createElement("div"); w.className = "wall " + side;
+        w.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg"));
+        host.appendChild(w);
+      }
+      const W = w.clientWidth, H = w.clientHeight;
+      if (!W || !H) return;
+      const r = HRYBlades.inner(W, H, { id: "wall" + side, rank: 0, plate: false });
+      const svg = w.firstChild;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.setAttribute("preserveAspectRatio", "none");
+      svg.innerHTML = "<defs>" + r.defs + "</defs>" + r.body;
+    });
+  }
+
+  function tintOf(n) {
+    const m = { market: ["#ff9933", "#b8330c"], games: ["#74d648", "#246e16"], search: ["#56b6f7", "#154f96"], settings: ["#a7b0ba", "#434c56"] }[state.blade] || ["#74d648", "#246e16"];
+    return m[n === 2 ? 1 : 0];
+  }
+
   function drawBlades() {
     if (!window.HRYBlades) return;
+    drawWalls();
     const idx = BLADES.findIndex((b) => b.id === state.blade);
     BLADES.forEach((b, i) => {
-      if (i === idx) return;
       const tab = els[b.id].blade.querySelector(".tab");
       if (!tab) return;
       const W = tab.clientWidth, H = tab.clientHeight;
       if (!W || !H) return;
+      const isAct = i === idx;
       const dist = Math.abs(i - idx) - 1;            // 0 = next to the active blade
-      const rank = Math.max(0, 2 - dist);
-      const r = HRYBlades.inner(W, H, { id: "bl" + i, rank, sagScale: rank === 2 ? 0.9 : 1 });
+      const rank = isAct ? 2 : Math.max(1, 2 - dist);
+      const r = HRYBlades.inner(W, H, { id: "bl" + i, rank, sagScale: rank === 2 ? 0.9 : 1, tint: tintOf(), tint2: tintOf(2), tintAmt: 1.7, active: isAct });
       let svg = tab.querySelector("svg");
       if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); tab.insertBefore(svg, tab.firstChild); }
       svg.setAttribute("viewBox", "0 0 " + W + " " + H);
