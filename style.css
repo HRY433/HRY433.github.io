@@ -42,9 +42,8 @@ svg.i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColo
   transition: flex-grow .45s cubic-bezier(.3,.7,.2,1), flex-basis .45s cubic-bezier(.3,.7,.2,1), margin-left .45s cubic-bezier(.3,.7,.2,1);
 }
 .blade.active { flex-grow: 1; flex-basis: 0; }
-/* Keep the inactive blades visibly layered; the nearest blade is stacked above the outer ones. */
-.blade.left:not(.active)  { filter: drop-shadow(3px 0 6px rgba(0,0,0,.38)); }
-.blade.right:not(.active) { filter: drop-shadow(-3px 0 6px rgba(0,0,0,.38)); }
+.blade.left:not(.active)  { filter: drop-shadow(3px 0 5px rgba(0,0,0,.3)); }
+.blade.right:not(.active) { filter: drop-shadow(-3px 0 5px rgba(0,0,0,.3)); }
 
 .tab {
   all: unset; box-sizing: border-box; position: absolute; inset: 0; cursor: pointer; color: #3a3f45;
