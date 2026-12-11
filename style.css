@@ -56,12 +56,14 @@ svg.i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColo
 .tab {
   all: unset; box-sizing: border-box; position: absolute; inset: 0; cursor: pointer; color: #3a3f45;
 }
+.blade:not(.active) .tab { right: auto; width: var(--rail); }
+.blade.right:not(.active) .tab { left: auto; right: 0; }
 .tab svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .blade.right .tab svg { transform: scaleX(-1); }
 .tab .lbl { position: absolute; left: 0; right: 0; top: 22%; display: flex; justify-content: center; }
-.tab .lbl span { writing-mode: vertical-rl; font-size: 29px; font-weight: 500; letter-spacing: .03em; color: #4a4f55; text-shadow: 0 1px 0 rgba(255,255,255,.9); }
+.tab .lbl span { writing-mode: vertical-rl; font-size: 29px; font-weight: 500; letter-spacing: .03em; -webkit-text-stroke: .7px currentColor; color: #4a4f55; text-shadow: 0 1px 0 rgba(255,255,255,.9); }
 .blade.left .tab .lbl { right: 9%; left: 0; }
-.blade.right .tab .lbl { left: 9%; right: 0; }
+.blade.right .tab .lbl { left: calc(9% + 7px); right: 0; }
 .blade.active .tab { right: auto; width: var(--rail); z-index: 5; pointer-events: none; color: color-mix(in srgb, var(--c2) 70%, #000); }
 .blade.active .tab .lbl { right: 9%; left: 0; }
 

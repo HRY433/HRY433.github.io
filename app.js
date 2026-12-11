@@ -631,6 +631,9 @@
     return m[n === 2 ? 1 : 0];
   }
 
+  // Blades are always drawn at the rail width; measuring the box mid-transition gave wrong sizes.
+  function railPx() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--rail")) || 66; }
+
   function drawBlades() {
     if (!window.HRYBlades) return;
     drawWalls();
@@ -638,7 +641,7 @@
     BLADES.forEach((b, i) => {
       const tab = els[b.id].blade.querySelector(".tab");
       if (!tab) return;
-      const W = tab.clientWidth, H = tab.clientHeight;
+      const W = railPx(), H = tab.clientHeight;
       if (!W || !H) return;
       const isAct = i === idx;
       const dist = Math.abs(i - idx) - 1;            // 0 = next to the active blade
@@ -652,6 +655,7 @@
     });
   }
   window.addEventListener("resize", drawBlades);
+  root.addEventListener("transitionend", (e) => { if (e.propertyName === "flex-grow") drawBlades(); });
 
   function go(id) {
     if (!els[id]) return;
