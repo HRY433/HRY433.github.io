@@ -8,51 +8,48 @@
   :root { --ink:#17250f; --bg:#eef4e8; --card:#fff; --line:#b9cba9; --g1:#3f9f33; --g2:#2b7f2a; --bad:#a32020; }
   * { box-sizing: border-box; }
   body { margin:0; font: 16px/1.4 system-ui, Segoe UI, Arial, sans-serif; color:var(--ink); background:var(--bg); }
-  header { background: linear-gradient(180deg, var(--g1), var(--g2)); color:#fff; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  header { background: linear-gradient(180deg, var(--g1), var(--g2)); color:#fff; padding:14px 20px; }
   header h1 { margin:0; font-size:20px; font-weight:600; }
   main { max-width: 760px; margin: 18px auto; padding: 0 16px 40px; display:grid; gap:14px; }
   section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; box-shadow:0 2px 8px rgba(0,40,0,.08); }
   section h2 { margin:0 0 10px; font-size:16px; }
   label { display:block; font-size:13px; margin:10px 0 4px; color:#3d5233; }
-  input[type=text], textarea, select { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  input[type=text], input[type=password], textarea { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
   textarea { min-height:80px; resize:vertical; }
   .row { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
   @media (max-width:560px){ .row { grid-template-columns:1fr; } }
-  button { font:inherit; padding:10px 16px; border:0; border-radius:999px; background:linear-gradient(180deg,#fff,#dfe9d6); color:var(--ink); border:1px solid #9db78d; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.15); }
+  button { font:inherit; padding:10px 16px; border-radius:999px; background:linear-gradient(180deg,#fff,#dfe9d6); color:var(--ink); border:1px solid #9db78d; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.15); }
   button.primary { background: linear-gradient(180deg, var(--g1), var(--g2)); color:#fff; border-color: var(--g2); }
   button:disabled { opacity:.5; cursor:default; }
   .muted { color:#5b6f50; font-size:13px; }
   .msg { padding:10px 12px; border-radius:8px; background:#f3f7ef; border:1px solid var(--line); font-size:14px; white-space:pre-wrap; }
   .msg.bad { background:#fdeeee; border-color:#e6b3b3; color:var(--bad); }
-  .preview { display:flex; gap:12px; align-items:flex-start; margin-top:10px; }
-  .preview img { width:160px; height:auto; border-radius:8px; border:1px solid var(--line); background:#222; }
+  .preview img { width:160px; height:auto; border-radius:8px; border:1px solid var(--line); background:#222; margin-top:10px; }
   .hidden { display:none !important; }
 </style>
 </head>
 <body>
-<header>
-  <h1>HRY Publisher</h1>
-  <div id="who" class="muted" style="color:#e9ffe4"></div>
-</header>
+<header><h1>HRY Publisher</h1></header>
 <main>
-  <section id="signin">
-    <h2>1. Sign in</h2>
-    <p class="muted">Use the Google account set as the admin on the server. Anyone else is refused.</p>
-    <button class="primary" id="signInBtn" type="button">Sign in with Google</button>
+  <section>
+    <h2>1. GitHub token</h2>
+    <p class="muted">A fine-grained token limited to hry433/hry433.github.io, with Contents: Read and write. Saved only in this browser if you tick the box.</p>
+    <label for="ghToken">GitHub token</label><input type="password" id="ghToken" autocomplete="off">
+    <label><input type="checkbox" id="remember" checked> Remember on this device</label>
   </section>
 
-  <section id="form" class="hidden">
+  <section>
     <h2>2. Game details</h2>
     <div class="row">
-      <div><label for="gid">Game id (folder name, a-z 0-9 -)</label><input type="text" id="gid" placeholder="fnaf5"></div>
+      <div><label for="gid">Game id (folder name: a-z, 0-9, dashes)</label><input type="text" id="gid" placeholder="fnaf5"></div>
       <div><label for="entry">Entry file</label><input type="text" id="entry" value="index.html"></div>
     </div>
     <div class="row">
-      <div><label for="steam">Steam App ID</label><input type="text" id="steam" placeholder="e.g. 4000"></div>
-      <div><label for="appstore">App Store ID</label><input type="text" id="appstore" placeholder="e.g. 1234567890"></div>
+      <div><label for="sgdbKey">SteamGridDB API key (saved in this browser)</label><input type="password" id="sgdbKey" autocomplete="off"></div>
+      <div><label for="sgdbName">Game name to search</label><input type="text" id="sgdbName" placeholder="Five Nights at Freddy's"></div>
     </div>
-    <p><button id="fetchBtn" type="button">Fetch details from Steam / App Store</button></p>
-    <div id="fetchMsg" class="msg hidden"></div>
+    <p><button id="artBtn" type="button">Find art on SteamGridDB</button></p>
+    <div id="artMsg" class="msg hidden"></div>
 
     <label for="title">Title</label><input type="text" id="title">
     <div class="row">
@@ -68,105 +65,135 @@
       <div><label for="banner">Banner URL</label><input type="text" id="banner"></div>
       <div><label for="hero">Featured hero URL</label><input type="text" id="hero"></div>
     </div>
-    <div class="preview">
-      <img id="previewImg" alt="" class="hidden">
-    </div>
+    <div class="preview"><img id="previewImg" alt="" class="hidden"></div>
   </section>
 
-  <section id="files" class="hidden">
+  <section>
     <h2>3. Game files</h2>
-    <p class="muted">Pick the game's folder (the whole folder, including subfolders). Keep it under 9 MB in total.</p>
+    <p class="muted">Pick the game's folder (including subfolders). The entry file must be at the top of it.</p>
     <input type="file" id="folder" webkitdirectory directory multiple>
     <p id="fileInfo" class="muted"></p>
     <p><button class="primary" id="publishBtn" type="button" disabled>Publish to HRY Live</button></p>
     <div id="pubMsg" class="msg hidden"></div>
   </section>
 </main>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script>
 (() => {
   "use strict";
-  const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyCyTXXdIqs-F9jmf9kz5GtCMAohUoLLkW0",
-    authDomain: "hry433-launcher.firebaseapp.com",
-    projectId: "hry433-launcher",
-    storageBucket: "hry433-launcher.firebasestorage.app",
-    messagingSenderId: "352805718080",
-    appId: "1:352805718080:web:cd2fcf3537379958b9f7a5"
-  };
-  const MAX_BYTES = 9 * 1024 * 1024;
+  const REPO = { owner: "hry433", name: "hry433.github.io", branch: "main" };
+  const API = "https://api.github.com";
+  const SGDB = "https://www.steamgriddb.com/api/v2";
   const $ = (id) => document.getElementById(id);
   const show = (el, text, bad) => { el.textContent = text; el.classList.toggle("bad", !!bad); el.classList.remove("hidden"); };
 
-  firebase.initializeApp(FIREBASE_CONFIG);
-  const auth = firebase.auth();
-  const fns = firebase.app().functions("us-central1");
-  let files = [];
+  // Saved values
+  $("ghToken").value = localStorage.getItem("ghToken") || "";
+  $("sgdbKey").value = localStorage.getItem("sgdbKey") || "";
+  $("ghToken").addEventListener("change", () => { if ($("remember").checked) localStorage.setItem("ghToken", $("ghToken").value.trim()); });
+  $("remember").addEventListener("change", () => { if (!$("remember").checked) localStorage.removeItem("ghToken"); else localStorage.setItem("ghToken", $("ghToken").value.trim()); });
+  $("sgdbKey").addEventListener("change", () => localStorage.setItem("sgdbKey", $("sgdbKey").value.trim()));
 
-  $("signInBtn").addEventListener("click", async () => {
-    try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
-    catch (e) { alert(e.message); }
-  });
-
-  auth.onAuthStateChanged((u) => {
-    $("who").textContent = u ? u.email : "";
-    $("signin").classList.toggle("hidden", !!u);
-    $("form").classList.toggle("hidden", !u);
-    $("files").classList.toggle("hidden", !u);
-  });
-
-  $("fetchBtn").addEventListener("click", async () => {
-    const steamAppId = $("steam").value.trim(), appStoreId = $("appstore").value.trim();
-    if (!steamAppId && !appStoreId) return show($("fetchMsg"), "Enter a Steam App ID or an App Store ID.", true);
-    show($("fetchMsg"), "Fetching...");
+  // Art and title only. SteamGridDB has no descriptions or genres, so those stay manual.
+  $("artBtn").addEventListener("click", async () => {
+    const key = $("sgdbKey").value.trim(), name = $("sgdbName").value.trim();
+    if (!key || !name) return show($("artMsg"), "Enter your SteamGridDB key and a game name.", true);
+    show($("artMsg"), "Searching SteamGridDB...");
+    const get = async (path) => {
+      const r = await fetch(SGDB + path, { headers: { Authorization: "Bearer " + key } });
+      if (!r.ok) throw new Error("SteamGridDB returned " + r.status);
+      return (await r.json()).data;
+    };
     try {
-      const r = (await fns.httpsCallable("lookupMetadata")({ steamAppId, appStoreId })).data;
-      $("title").value = r.title; $("by").value = r.by; $("tag").value = r.tag; $("players").value = r.players || "1 player";
-      $("desc").value = r.description; $("icon").value = r.icon; $("banner").value = r.banner; $("hero").value = r.hero;
-      $("steam").value = r.steamAppId || steamAppId; $("appstore").value = r.appStoreId || appStoreId;
-      const img = r.banner || r.icon;
+      const hit = (await get("/search/autocomplete/" + encodeURIComponent(name)))[0];
+      if (!hit) return show($("artMsg"), "No SteamGridDB match for that name.", true);
+      const [grids, heroes, icons] = await Promise.all([
+        get(`/grids/game/${hit.id}?dimensions=600x900&types=static`).catch(() => []),
+        get(`/heroes/game/${hit.id}?types=static`).catch(() => []),
+        get(`/icons/game/${hit.id}`).catch(() => []),
+      ]);
+      $("title").value = hit.name || name;
+      if (grids[0]) $("banner").value = grids[0].url;
+      if (heroes[0]) $("hero").value = heroes[0].url;
+      if (icons[0]) $("icon").value = icons[0].url;
+      const img = grids[0] ? (grids[0].thumb || grids[0].url) : "";
       if (img) { $("previewImg").src = img; $("previewImg").classList.remove("hidden"); }
-      show($("fetchMsg"), "Details filled in. Check them, then add the game files.");
-    } catch (e) { show($("fetchMsg"), e.message || "Lookup failed.", true); }
+      show($("artMsg"), `Found "${hit.name}". Art filled in. Write the description and tag yourself.`);
+    } catch (e) { show($("artMsg"), e.message || "SteamGridDB lookup failed.", true); }
   });
 
+  let files = [];
   $("folder").addEventListener("change", (e) => {
     files = [...e.target.files].map((f) => ({ file: f, path: (f.webkitRelativePath || f.name).split("/").slice(1).join("/") || f.name }));
     const total = files.reduce((n, f) => n + f.file.size, 0);
-    const hasEntry = files.some((f) => f.path === $("entry").value.trim());
-    const info = `${files.length} files, ${(total / 1048576).toFixed(1)} MB` + (hasEntry ? "" : `. Warning: no "${$("entry").value.trim()}" at the top of the folder.`);
-    $("fileInfo").textContent = info;
-    $("publishBtn").disabled = !files.length || total > MAX_BYTES || !hasEntry;
-    if (total > MAX_BYTES) $("fileInfo").textContent += " Over the 9 MB limit.";
+    const entry = $("entry").value.trim();
+    const hasEntry = files.some((f) => f.path === entry);
+    $("fileInfo").textContent = `${files.length} files, ${(total / 1048576).toFixed(1)} MB` + (hasEntry ? "" : `. Warning: no "${entry}" at the top of the folder.`);
+    $("publishBtn").disabled = !files.length || !hasEntry;
   });
 
-  const toBase64 = (file) => new Promise((resolve, reject) => {
+  const readBase64 = (file) => new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(String(r.result).split(",")[1]);
     r.onerror = () => reject(r.error);
     r.readAsDataURL(file);
   });
 
+  async function gh(path, token, opts = {}) {
+    const r = await fetch(API + path, {
+      ...opts,
+      headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", ...(opts.headers || {}) },
+    });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`GitHub ${r.status}: ${body.message || "request failed"}`);
+    return body;
+  }
+
   $("publishBtn").addEventListener("click", async () => {
+    const token = $("ghToken").value.trim();
     const game = {
       id: $("gid").value.trim(), title: $("title").value.trim(), by: $("by").value.trim(), tag: $("tag").value.trim(),
-      players: $("players").value.trim(), description: $("desc").value.trim(), icon: $("icon").value.trim(),
-      banner: $("banner").value.trim(), hero: $("hero").value.trim(), entry: $("entry").value.trim(),
-      steamAppId: $("steam").value.trim(), appStoreId: $("appstore").value.trim(),
+      players: $("players").value.trim() || "1 player", description: $("desc").value.trim(), icon: $("icon").value.trim(),
+      banner: $("banner").value.trim(), hero: $("hero").value.trim(), entry: $("entry").value.trim() || "index.html",
     };
+    if (!token) return show($("pubMsg"), "Paste your GitHub token first.", true);
     if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(game.id)) return show($("pubMsg"), "Game id must be lowercase letters, digits and dashes.", true);
+    if (!game.title) return show($("pubMsg"), "Add a title.", true);
     $("publishBtn").disabled = true;
-    show($("pubMsg"), "Reading files...");
     try {
-      const payload = [];
-      for (const f of files) payload.push({ path: f.path, base64: await toBase64(f.file) });
-      show($("pubMsg"), "Uploading and committing...");
-      const r = (await fns.httpsCallable("publishGame", { timeout: 120000 })({ game, files: payload })).data;
-      show($("pubMsg"), `Published ${r.files} files.\nLive in a minute or two: ${r.url}`);
-    } catch (e) { show($("pubMsg"), e.message || "Publish failed.", true); $("publishBtn").disabled = false; }
+      const base = `/repos/${REPO.owner}/${REPO.name}`;
+      show($("pubMsg"), "Reading files...");
+      const blobs = [];
+      for (const f of files) {
+        const rel = f.path.replace(/\\/g, "/");
+        if (!rel || rel.split("/").some((p) => p === "" || p === "..")) throw new Error("Bad path: " + f.path);
+        const content = await readBase64(f.file);
+        const b = await gh(`${base}/git/blobs`, token, { method: "POST", body: JSON.stringify({ content, encoding: "base64" }) });
+        blobs.push({ path: `games/${game.id}/${rel}`, mode: "100644", type: "blob", sha: b.sha });
+      }
+
+      show($("pubMsg"), "Updating games.json...");
+      const ref = await gh(`${base}/git/ref/heads/${REPO.branch}`, token);
+      const headSha = ref.object.sha;
+      const headCommit = await gh(`${base}/git/commits/${headSha}`, token);
+      const gjRes = await gh(`${base}/contents/games.json?ref=${REPO.branch}`, token);
+      const gj = JSON.parse(decodeURIComponent(escape(atob(gjRes.content.replace(/\n/g, "")))));
+      const entry = { id: game.id, title: game.title, tag: game.tag, players: game.players, by: game.by, description: game.description,
+        icon: game.icon, banner: game.banner, hero: game.hero, url: `games/${game.id}/${game.entry}` };
+      gj.games = (gj.games || []).filter((g) => g.id !== game.id).concat(entry);
+      const gjText = JSON.stringify(gj, null, 2) + "\n";
+      const gjBlob = await gh(`${base}/git/blobs`, token, { method: "POST", body: JSON.stringify({ content: btoa(unescape(encodeURIComponent(gjText))), encoding: "base64" }) });
+      blobs.push({ path: "games.json", mode: "100644", type: "blob", sha: gjBlob.sha });
+
+      show($("pubMsg"), "Committing...");
+      const tree = await gh(`${base}/git/trees`, token, { method: "POST", body: JSON.stringify({ base_tree: headCommit.tree.sha, tree: blobs }) });
+      const commit = await gh(`${base}/git/commits`, token, { method: "POST", body: JSON.stringify({ message: `Publish game: ${game.title} (${game.id})`, tree: tree.sha, parents: [headSha] }) });
+      await gh(`${base}/git/refs/heads/${REPO.branch}`, token, { method: "PATCH", body: JSON.stringify({ sha: commit.sha }) });
+      show($("pubMsg"), `Published ${files.length} files. GitHub Pages rebuilds in a minute or two.\nhttps://${REPO.owner}.github.io/games/${game.id}/${game.entry}`);
+    } catch (e) {
+      show($("pubMsg"), e.message || "Publish failed.", true);
+    } finally {
+      $("publishBtn").disabled = false;
+    }
   });
 })();
 </script>
