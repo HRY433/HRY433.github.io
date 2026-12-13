@@ -1,6 +1,6 @@
 # HRY Publisher setup
 
-Open https://hry433.github.io/admin.html, paste your GitHub token, pick a game folder, add art from SteamGridDB, write the description and tag, then click Publish. The page commits the game folder and updates games.json in one commit.
+Open https://hry433.github.io/publisher/admin.html, paste your GitHub token, pick a game folder, add art from SteamGridDB, write the description and tag, then click Publish. The page commits the game folder and updates games.json in one commit.
 
 ## Setup
 1. GitHub: create a fine-grained token limited to `hry433/hry433.github.io`, with Contents: Read and write. Paste it into the page. Tick "Remember on this device" only on your own computer.
