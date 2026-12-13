@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HRY Publisher</title>
+<style>
+  :root { --ink:#17250f; --bg:#eef4e8; --card:#fff; --line:#b9cba9; --g1:#3f9f33; --g2:#2b7f2a; --bad:#a32020; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 16px/1.4 system-ui, Segoe UI, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background: linear-gradient(180deg, var(--g1), var(--g2)); color:#fff; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:20px; font-weight:600; }
+  main { max-width: 760px; margin: 18px auto; padding: 0 16px 40px; display:grid; gap:14px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; box-shadow:0 2px 8px rgba(0,40,0,.08); }
+  section h2 { margin:0 0 10px; font-size:16px; }
+  label { display:block; font-size:13px; margin:10px 0 4px; color:#3d5233; }
+  input[type=text], textarea, select { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  textarea { min-height:80px; resize:vertical; }
+  .row { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+  @media (max-width:560px){ .row { grid-template-columns:1fr; } }
+  button { font:inherit; padding:10px 16px; border:0; border-radius:999px; background:linear-gradient(180deg,#fff,#dfe9d6); color:var(--ink); border:1px solid #9db78d; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.15); }
+  button.primary { background: linear-gradient(180deg, var(--g1), var(--g2)); color:#fff; border-color: var(--g2); }
+  button:disabled { opacity:.5; cursor:default; }
+  .muted { color:#5b6f50; font-size:13px; }
+  .msg { padding:10px 12px; border-radius:8px; background:#f3f7ef; border:1px solid var(--line); font-size:14px; white-space:pre-wrap; }
+  .msg.bad { background:#fdeeee; border-color:#e6b3b3; color:var(--bad); }
+  .preview { display:flex; gap:12px; align-items:flex-start; margin-top:10px; }
+  .preview img { width:160px; height:auto; border-radius:8px; border:1px solid var(--line); background:#222; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HRY Publisher</h1>
+  <div id="who" class="muted" style="color:#e9ffe4"></div>
+</header>
+<main>
+  <section id="signin">
+    <h2>1. Sign in</h2>
+    <p class="muted">Use the Google account set as the admin on the server. Anyone else is refused.</p>
+    <button class="primary" id="signInBtn" type="button">Sign in with Google</button>
+  </section>
+
+  <section id="form" class="hidden">
+    <h2>2. Game details</h2>
+    <div class="row">
+      <div><label for="gid">Game id (folder name, a-z 0-9 -)</label><input type="text" id="gid" placeholder="fnaf5"></div>
+      <div><label for="entry">Entry file</label><input type="text" id="entry" value="index.html"></div>
+    </div>
+    <div class="row">
+      <div><label for="steam">Steam App ID</label><input type="text" id="steam" placeholder="e.g. 4000"></div>
+      <div><label for="appstore">App Store ID</label><input type="text" id="appstore" placeholder="e.g. 1234567890"></div>
+    </div>
+    <p><button id="fetchBtn" type="button">Fetch details from Steam / App Store</button></p>
+    <div id="fetchMsg" class="msg hidden"></div>
+
+    <label for="title">Title</label><input type="text" id="title">
+    <div class="row">
+      <div><label for="by">Developer</label><input type="text" id="by"></div>
+      <div><label for="tag">Tag (category)</label><input type="text" id="tag"></div>
+    </div>
+    <div class="row">
+      <div><label for="players">Players</label><input type="text" id="players" value="1 player"></div>
+      <div><label for="icon">Icon URL</label><input type="text" id="icon"></div>
+    </div>
+    <label for="desc">Description</label><textarea id="desc"></textarea>
+    <div class="row">
+      <div><label for="banner">Banner URL</label><input type="text" id="banner"></div>
+      <div><label for="hero">Featured hero URL</label><input type="text" id="hero"></div>
+    </div>
+    <div class="preview">
+      <img id="previewImg" alt="" class="hidden">
+    </div>
+  </section>
+
+  <section id="files" class="hidden">
+    <h2>3. Game files</h2>
+    <p class="muted">Pick the game's folder (the whole folder, including subfolders). Keep it under 9 MB in total.</p>
+    <input type="file" id="folder" webkitdirectory directory multiple>
+    <p id="fileInfo" class="muted"></p>
+    <p><button class="primary" id="publishBtn" type="button" disabled>Publish to HRY Live</button></p>
+    <div id="pubMsg" class="msg hidden"></div>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script>
+(() => {
+  "use strict";
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCyTXXdIqs-F9jmf9kz5GtCMAohUoLLkW0",
+    authDomain: "hry433-launcher.firebaseapp.com",
+    projectId: "hry433-launcher",
+    storageBucket: "hry433-launcher.firebasestorage.app",
+    messagingSenderId: "352805718080",
+    appId: "1:352805718080:web:cd2fcf3537379958b9f7a5"
+  };
+  const MAX_BYTES = 9 * 1024 * 1024;
+  const $ = (id) => document.getElementById(id);
+  const show = (el, text, bad) => { el.textContent = text; el.classList.toggle("bad", !!bad); el.classList.remove("hidden"); };
+
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const auth = firebase.auth();
+  const fns = firebase.app().functions("us-central1");
+  let files = [];
+
+  $("signInBtn").addEventListener("click", async () => {
+    try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+    catch (e) { alert(e.message); }
+  });
+
+  auth.onAuthStateChanged((u) => {
+    $("who").textContent = u ? u.email : "";
+    $("signin").classList.toggle("hidden", !!u);
+    $("form").classList.toggle("hidden", !u);
+    $("files").classList.toggle("hidden", !u);
+  });
+
+  $("fetchBtn").addEventListener("click", async () => {
+    const steamAppId = $("steam").value.trim(), appStoreId = $("appstore").value.trim();
+    if (!steamAppId && !appStoreId) return show($("fetchMsg"), "Enter a Steam App ID or an App Store ID.", true);
+    show($("fetchMsg"), "Fetching...");
+    try {
+      const r = (await fns.httpsCallable("lookupMetadata")({ steamAppId, appStoreId })).data;
+      $("title").value = r.title; $("by").value = r.by; $("tag").value = r.tag; $("players").value = r.players || "1 player";
+      $("desc").value = r.description; $("icon").value = r.icon; $("banner").value = r.banner; $("hero").value = r.hero;
+      $("steam").value = r.steamAppId || steamAppId; $("appstore").value = r.appStoreId || appStoreId;
+      const img = r.banner || r.icon;
+      if (img) { $("previewImg").src = img; $("previewImg").classList.remove("hidden"); }
+      show($("fetchMsg"), "Details filled in. Check them, then add the game files.");
+    } catch (e) { show($("fetchMsg"), e.message || "Lookup failed.", true); }
+  });
+
+  $("folder").addEventListener("change", (e) => {
+    files = [...e.target.files].map((f) => ({ file: f, path: (f.webkitRelativePath || f.name).split("/").slice(1).join("/") || f.name }));
+    const total = files.reduce((n, f) => n + f.file.size, 0);
+    const hasEntry = files.some((f) => f.path === $("entry").value.trim());
+    const info = `${files.length} files, ${(total / 1048576).toFixed(1)} MB` + (hasEntry ? "" : `. Warning: no "${$("entry").value.trim()}" at the top of the folder.`);
+    $("fileInfo").textContent = info;
+    $("publishBtn").disabled = !files.length || total > MAX_BYTES || !hasEntry;
+    if (total > MAX_BYTES) $("fileInfo").textContent += " Over the 9 MB limit.";
+  });
+
+  const toBase64 = (file) => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1]);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(file);
+  });
+
+  $("publishBtn").addEventListener("click", async () => {
+    const game = {
+      id: $("gid").value.trim(), title: $("title").value.trim(), by: $("by").value.trim(), tag: $("tag").value.trim(),
+      players: $("players").value.trim(), description: $("desc").value.trim(), icon: $("icon").value.trim(),
+      banner: $("banner").value.trim(), hero: $("hero").value.trim(), entry: $("entry").value.trim(),
+      steamAppId: $("steam").value.trim(), appStoreId: $("appstore").value.trim(),
+    };
+    if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(game.id)) return show($("pubMsg"), "Game id must be lowercase letters, digits and dashes.", true);
+    $("publishBtn").disabled = true;
+    show($("pubMsg"), "Reading files...");
+    try {
+      const payload = [];
+      for (const f of files) payload.push({ path: f.path, base64: await toBase64(f.file) });
+      show($("pubMsg"), "Uploading and committing...");
+      const r = (await fns.httpsCallable("publishGame", { timeout: 120000 })({ game, files: payload })).data;
+      show($("pubMsg"), `Published ${r.files} files.\nLive in a minute or two: ${r.url}`);
+    } catch (e) { show($("pubMsg"), e.message || "Publish failed.", true); $("publishBtn").disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>

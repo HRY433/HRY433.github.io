@@ -1150,7 +1150,8 @@
       const menu = buildMenu(LIVE_STORE.map((x) => ({ label: x.label, icon: x.icon, act: activateLive })), state.lstore, (i) => { state.lstore = i; }, "Marketplace");
       menu.classList.add("tall");
       const feat = state.games.find((g) => !isDownloaded(g.id)) || state.games[0];
-      const box = h("div", { class: "lfeat" }, feat && isImageSrc(feat.banner) ? h("img", { src: feat.banner, alt: "", onerror: "this.remove()" }) : null, h("span", {}, feat ? feat.title : "HRY LIVE"));
+      const art = feat && (feat.hero || feat.banner);
+      const box = h("div", { class: "lfeat" }, art && isImageSrc(art) ? h("img", { src: art, alt: "", onerror: "this.remove()" }) : null, h("span", {}, feat ? feat.title : "HRY LIVE"));
       return h("div", { class: "body xhome nocard xl2c xstore" }, h("div", { class: "xl" }, menu),
         h("div", { class: "xr" }, h("div", { class: "lfh" }, icon("featured"), h("span", {}, "Featured Downloads")), box));
     }

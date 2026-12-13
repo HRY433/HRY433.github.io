@@ -1,7 +1,7 @@
-// Adds SteamGridDB artwork (grids, heroes, logos) for each game in games.json to media.json.
+// Adds SteamGridDB logos for each game in games.json to media.json.
 // Run on YOUR machine (Node 18+):   STEAMGRIDDB_KEY=your_key node tools/steamgriddb-sync.mjs
 // Get a free key at steamgriddb.com (profile > preferences > API).
-// Artwork only: SteamGridDB does not host trailers or soundtracks. Add those by hand (see media.json "_help").
+// Logos only. Trailers come from tools/steam-trailers.mjs; SteamGridDB has no trailers or soundtracks.
 // Unverified in the sandbox: the endpoint paths below follow the public v2 API; check the response once.
 import { readFile, writeFile } from "node:fs/promises";
 
@@ -26,12 +26,9 @@ for (const g of games) {
   try {
     const hit = (await get(`/search/autocomplete/${encodeURIComponent(g.title)}`))[0];
     if (!hit) { console.warn("no match:", g.title); continue; }
-    const grids = await get(`/grids/game/${hit.id}?dimensions=600x900&types=static`);
-    const heroes = await get(`/heroes/game/${hit.id}?types=static`);
-    const pick = [
-      ...grids.slice(0, 1).map((x) => ({ cat: "pictures", label: "Cover", url: x.url, thumb: x.thumb })),
-      ...heroes.slice(0, 1).map((x) => ({ cat: "backgrounds", label: "Background", url: x.url, thumb: x.thumb })),
-    ];
+    // Logos only. Icons, grids and heroes are NOT pulled from SteamGridDB.
+    const logos = await get(`/logos/game/${hit.id}`);
+    const pick = logos.slice(0, 1).map((x) => ({ cat: "pictures", label: "Logo", url: x.url, thumb: x.thumb }));
     for (const p of pick) {
       const id = `m-sgdb-${slug(g.title)}-${slug(p.label)}`;
       if (have.has(id)) continue;
