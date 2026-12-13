@@ -1,0 +1,41 @@
+name: Sync Steam trailers
+
+on:
+  push:
+    paths:
+      - games.json
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trailers
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch trailers for games.json
+        run: node tools/steam-trailers.mjs
+
+      - name: Commit updated media.json
+        run: |
+          git config user.name "hry-trailers-bot"
+          git config user.email "hry-trailers-bot@users.noreply.github.com"
+          git add media.json
+          if git diff --cached --quiet; then
+            echo "No trailer changes."
+          else
+            git commit -m "Update Steam trailers"
+            git push
+          fi
