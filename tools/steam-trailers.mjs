@@ -1,37 +1,40 @@
-// Adds Steam store trailers (the "movies" field of appdetails) to media.json.
+// Adds Steam store trailers for each game in games.json to media.json.
 // Run on YOUR machine (Node 18+):   node tools/steam-trailers.mjs
-// Needs "steamAppId" on each game in games.json (the number in the store URL, e.g. store.steampowered.com/app/4000).
-// Trailers belong to their publishers. Only use them where you have the right to; caching them for
-// distribution is not allowed. Unverified in the sandbox: check the first response once.
+// Matches each game by its exact title on Steam. Games with no exact match are skipped and listed.
+// Trailers are the publishers' copyright. The app streams them from Steam's servers; do not re-host or redistribute them.
+// Unverified in the sandbox: check the first run's output.
 import { readFile, writeFile } from "node:fs/promises";
 
+const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const games = JSON.parse(await readFile("games.json", "utf8")).games || [];
 const media = JSON.parse(await readFile("media.json", "utf8"));
 const have = new Set(media.items.map((i) => i.id));
 let added = 0;
+const skipped = [];
 
 for (const g of games) {
-  if (!g.steamAppId) continue;
   try {
-    const r = await fetch(`https://store.steampowered.com/api/appdetails?appids=${g.steamAppId}&filters=movies`);
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const data = (await r.json())[g.steamAppId];
-    if (!data || !data.success) { console.warn("no store data:", g.title); continue; }
-    for (const m of data.data.movies || []) {
-      const id = `m-steam-${g.steamAppId}-${m.id}`;
+    const search = await (await fetch(`https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(g.title)}&l=english&cc=US`)).json();
+    const hit = (search.items || []).find((i) => norm(i.name) === norm(g.title));
+    if (!hit) { skipped.push(g.title); continue; }
+    const details = (await (await fetch(`https://store.steampowered.com/api/appdetails?appids=${hit.id}&filters=movies`)).json())[hit.id];
+    const movies = (details && details.success && details.data.movies) || [];
+    if (!movies.length) { skipped.push(g.title + " (no trailers on Steam)"); continue; }
+    for (const m of movies) {
+      const id = `m-steam-${hit.id}-${m.id}`;
       if (have.has(id)) continue;
       const src = (m.mp4 && (m.mp4.max || m.mp4["480"])) || (m.webm && (m.webm.max || m.webm["480"]));
       if (!src) continue;
       media.items.push({
         id, category: "videos", title: `${g.title}: ${m.name}`, by: "Steam",
         description: "Trailer from the Steam store.", src, thumb: m.thumbnail || "", size: "", local: false,
-        // Steam's video host may not send CORS headers, in which case the cache step fails and the item only streams.
         cache: { name: `media-${id}-v1`, urls: [src] },
       });
       have.add(id); added++;
     }
-  } catch (e) { console.warn(g.title, e.message); }
+  } catch (e) { skipped.push(`${g.title} (${e.message})`); }
 }
 
 await writeFile("media.json", JSON.stringify(media, null, 2));
-console.log(`added ${added} trailer(s) to media.json`);
+console.log(`added ${added} trailer(s)`);
+if (skipped.length) console.log("skipped:\n - " + skipped.join("\n - "));
