@@ -1,0 +1,13 @@
+{
+  "_help": "Catalog for the Media blade AND HRY Live (HRY Live lists these as downloads later). category: music | pictures | videos | backgrounds. A item shows in Media when local:true or its id is in the downloaded list (HRY.media.setInstalled(id,true)). src is the file; thumb is optional (pictures/backgrounds fall back to src). cache = what HRY Live stores in Cache Storage: { name, urls }. Backgrounds set the Games screen image.",
+  "version": 1,
+  "items": [
+    { "id": "m-mus1", "category": "music", "title": "Sample Track 1 (SAMPLE)", "by": "HRY", "description": "Sample music entry.", "src": "media/music/sample1.mp3", "thumb": "", "size": "3.2 MB", "local": false, "cache": { "name": "media-m-mus1-v1", "urls": ["media/music/sample1.mp3"] } },
+    { "id": "m-mus2", "category": "music", "title": "Sample Track 2 (SAMPLE)", "by": "HRY", "description": "Sample music entry.", "src": "media/music/sample2.mp3", "thumb": "", "size": "2.8 MB", "local": false, "cache": { "name": "media-m-mus2-v1", "urls": ["media/music/sample2.mp3"] } },
+    { "id": "m-pic1", "category": "pictures", "title": "Sample Picture (SAMPLE)", "by": "HRY", "description": "Sample picture entry.", "src": "media/pictures/sample1.jpg", "thumb": "", "size": "420 KB", "local": false, "cache": { "name": "media-m-pic1-v1", "urls": ["media/pictures/sample1.jpg"] } },
+    { "id": "m-vid1", "category": "videos", "title": "Sample Trailer 1 (SAMPLE)", "by": "HRY", "description": "Sample video entry.", "src": "media/videos/sample1.mp4", "thumb": "", "size": "12 MB", "local": false, "cache": { "name": "media-m-vid1-v1", "urls": ["media/videos/sample1.mp4"] } },
+    { "id": "m-vid2", "category": "videos", "title": "Sample Trailer 2 (SAMPLE)", "by": "HRY", "description": "Sample video entry.", "src": "media/videos/sample2.mp4", "thumb": "", "size": "9 MB", "local": false, "cache": { "name": "media-m-vid2-v1", "urls": ["media/videos/sample2.mp4"] } },
+    { "id": "m-vid3", "category": "videos", "title": "Sample Trailer 3 (SAMPLE)", "by": "HRY", "description": "Sample video entry.", "src": "media/videos/sample3.mp4", "thumb": "", "size": "15 MB", "local": false, "cache": { "name": "media-m-vid3-v1", "urls": ["media/videos/sample3.mp4"] } },
+    { "id": "m-bg1", "category": "backgrounds", "title": "Sample Background (SAMPLE)", "by": "HRY", "description": "Sample background entry.", "src": "media/backgrounds/sample1.jpg", "thumb": "", "size": "800 KB", "local": false, "cache": { "name": "media-m-bg1-v1", "urls": ["media/backgrounds/sample1.jpg"] } }
+  ]
+}

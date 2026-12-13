@@ -10,9 +10,10 @@
 }
 
 :root {
-  --rail: 66px;
-  --ov: 40px;
-  --wall: 66px;
+  --rail: 61px;
+  --ov: 34px;
+  --wall: 87px;
+  --wall-r: 125px;
   --gx: 24px;
   --maskL: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 0H48Q100 120 100 500Q100 880 48 1000H0Z'/%3E%3C/svg%3E");
   --maskR: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='none'%3E%3Cpath d='M100 0H52Q0 120 0 500Q0 880 52 1000H100Z'/%3E%3C/svg%3E");
@@ -33,14 +34,14 @@ svg.i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColo
     linear-gradient(180deg, #e7eaee, #9ea5ae);
   transition: --c1 .5s, --c2 .5s;
 }
-.dash[data-blade="market"]   { --c1: #ff9933; --c2: #b8330c; }
-.dash[data-blade="games"]    { --c1: var(--gc1, #57b047); --c2: var(--gc2, #3f8a3d); }
-.dash[data-blade="search"]   { --c1: #56b6f7; --c2: #154f96; }
-.dash[data-blade="settings"] { --c1: #a7b0ba; --c2: #434c56; }
+.dash[data-blade="market"] { --c1: #ffa21f; --c2: #e0520a; }
+.dash[data-blade="games"]    { --c1: var(--gc1, #4cc23b); --c2: var(--gc2, #2f8f2c); }
+.dash[data-blade="search"]   { --c1: #3aa8ff; --c2: #1450d6; }
+.dash[data-blade="settings"] { --c1: #b87aff; --c2: #5a1fe0; }
 
-.blades { display: flex; flex: 1; min-width: 0; position: relative; padding: 0 var(--wall) 0 var(--wall); }
+.blades { display: flex; flex: 1; min-width: 0; position: relative; padding: 0 var(--wall-r) 0 var(--wall); }
 .wall { position: absolute; top: 0; bottom: 0; width: var(--wall); z-index: 40; pointer-events: none; }
-.wall.l { left: 0; } .wall.r { right: 0; }
+.wall.l { left: 0; } .wall.r { right: 0; width: var(--wall-r); }
 .wall svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .wall.r svg { transform: scaleX(-1); }
 
@@ -294,7 +295,7 @@ svg.i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColo
 }
 
 @media (max-width: 700px) {
-  :root { --rail: 46px; --ov: 28px; --wall: 30px; --gx: 14px; }
+  :root { --rail: 46px; --ov: 28px; --wall: 30px; --wall-r: 30px; --gx: 14px; }
   .tab .lbl span { font-size: 20px; }
   .head { font-size: 21px; }
   .clock { font-size: 15px; }
@@ -314,7 +315,7 @@ body.reduce *, body.reduce *::before, body.reduce *::after { animation: none !im
    Reference: 1280x720 frames 093 (home) and 047 (library). Measures below
    are px at 720p, scaled with clamp() so iPad/desktop stay close.
    ====================================================================== */
-.blade[data-id="games"] .panel {
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel {
   background:
     radial-gradient(46% 42% at 58% 52%, rgba(130,232,92,.55), transparent 72%),
     radial-gradient(40% 36% at 18% 78%, rgba(120,220,90,.30), transparent 70%),
@@ -323,10 +324,10 @@ body.reduce *, body.reduce *::before, body.reduce *::after { animation: none !im
     linear-gradient(180deg, #4fa846 0%, #4aa243 55%, #4ca845 100%);
   box-shadow: none;
 }
-.blade[data-id="games"] .panel::before { opacity: .55; }
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel::before { opacity: .55; }
 
 /* header band: lighter grey-green at the top, darker toward a bright lip */
-.blade[data-id="games"] .head {
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .head {
   min-height: clamp(66px, 12.2vh, 88px); align-items: flex-end; padding-bottom: clamp(8px, 1.8vh, 14px);
   font-size: clamp(22px, 3.6vh, 27px); font-weight: 500; letter-spacing: .01em;
   background: linear-gradient(180deg, #7ba575 0%, #5f9a54 40%, #419036 100%);
@@ -335,10 +336,10 @@ body.reduce *, body.reduce *::before, body.reduce *::after { animation: none !im
   text-shadow: 0 1px 2px rgba(0,0,0,.45);
   border-radius: 0 0 14px 14px;
 }
-.blade[data-id="games"] .head .clock { display: none; }
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .head .clock { display: none; }
 
 /* footer band */
-.blade[data-id="games"] .foot.xfoot {
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .foot.xfoot {
   min-height: clamp(84px, 16.6vh, 120px); align-items: flex-start; padding-top: clamp(8px, 1.6vh, 14px);
   background: linear-gradient(180deg, #2f722f 0%, #3f8638 35%, #5d9b4e 100%);
   border-top: 2px solid rgba(200,240,190,.6); border-radius: 18px 18px 0 0;
@@ -439,23 +440,23 @@ body.reduce *, body.reduce *::before, body.reduce *::after { animation: none !im
   .pstats { font-size: 15px; } .pstats > div { height: 24px; } .stars svg.i { width: 13px; height: 13px; } .gdot { display: none; }
   .pcard .name-input { font-size: 18px; } .pbar { height: 30px; }
   .mrow { font-size: 16px; gap: 8px; padding: 0 6px; white-space: nowrap; } .mrow svg.i { width: 20px; height: 20px; }
-  .xo { font-size: 14px; gap: 5px; } .blade[data-id="games"] .foot.xfoot { padding-left: calc(8px + var(--pl)); padding-right: calc(8px + var(--pr)); }
+  .xo { font-size: 14px; gap: 5px; } .blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .foot.xfoot { padding-left: calc(8px + var(--pl)); padding-right: calc(8px + var(--pr)); }
   .xtab { font-size: 17px; } .xo .bb { width: 22px; height: 22px; font-size: 12px; }
 }
 
 /* ======================= v2 overrides ======================= */
-.blade[data-id="games"] .panel { --R: clamp(28px, 6.1vh, 44px); }
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel { --R: clamp(28px, 6.1vh, 44px); }
 
 /* background: built from the theme colours so every preset works; frost toned down */
-.blade[data-id="games"] .panel {
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel {
   background:
     radial-gradient(46% 42% at 58% 52%, color-mix(in srgb, var(--c1) 78%, #fff) 0%, transparent 72%),
     radial-gradient(40% 36% at 18% 78%, color-mix(in srgb, var(--c1) 85%, #fff) 0%, transparent 70%),
     radial-gradient(34% 30% at 88% 30%, color-mix(in srgb, var(--c2) 60%, #000) 0%, transparent 72%),
     linear-gradient(180deg, color-mix(in srgb, var(--c1) 82%, var(--c2)), color-mix(in srgb, var(--c1) 55%, var(--c2)));
 }
-.blade[data-id="games"] .panel::before { opacity: .38; }
-.blade[data-id="games"] .panel.has-img {
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel::before { opacity: .38; }
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel.has-img {
   background:
     radial-gradient(46% 42% at 58% 52%, rgba(255,255,255,.14), transparent 72%),
     linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.14)),
@@ -463,14 +464,14 @@ body.reduce *, body.reduce *::before, body.reduce *::after { animation: none !im
 }
 
 /* glass header/footer: translucent overlays on the real background, same corner radius */
-.blade[data-id="games"] .head {
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .head {
   border-radius: 0 0 var(--R) var(--R);
   background: linear-gradient(180deg, rgba(185,200,185,.50) 0%, rgba(140,165,135,.22) 45%, rgba(0,55,0,.26) 100%);
   -webkit-backdrop-filter: blur(3px) saturate(.9); backdrop-filter: blur(3px) saturate(.9);
   border-bottom: 2px solid rgba(235,250,225,.55);
   box-shadow: 0 6px 14px rgba(0,40,0,.22), inset 0 -10px 14px rgba(0,50,0,.18);
 }
-.blade[data-id="games"] .foot.xfoot {
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .foot.xfoot {
   border-radius: var(--R) var(--R) 0 0;
   background: linear-gradient(180deg, rgba(0,50,0,.40) 0%, rgba(0,60,0,.22) 40%, rgba(170,195,165,.28) 100%);
   -webkit-backdrop-filter: blur(3px) saturate(.9); backdrop-filter: blur(3px) saturate(.9);
@@ -548,4 +549,511 @@ body.reduce *, body.reduce *::before, body.reduce *::after { animation: none !im
 .mrow.sel::before { background: linear-gradient(90deg, #fff 35%, rgba(255,255,255,0) 95%); }
 .mrow.sel::after  { background: linear-gradient(90deg, rgba(0,40,0,.55) 35%, rgba(0,40,0,0) 95%); }
 .mdesc, .xc-d, .xc-t, .asum, .adetail, .xtab { text-shadow: 0 1px 0 rgba(0,40,0,.55), 0 2px 4px rgba(0,50,0,.65), 0 0 9px rgba(0,50,0,.35); }
-.blade[data-id="games"] .head, .xo { text-shadow: 0 1px 0 rgba(0,40,0,.55), 0 2px 4px rgba(0,50,0,.65), 0 0 9px rgba(0,50,0,.35); }
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .head, .xo { text-shadow: 0 1px 0 rgba(0,40,0,.55), 0 2px 4px rgba(0,50,0,.65), 0 0 9px rgba(0,50,0,.35); }
+
+/* ======================= v4: full-width sub screens (blades slide away, like the real dash) ======================= */
+.blades { transition: padding .45s cubic-bezier(.3,.7,.2,1); }
+.wall { transition: transform .45s cubic-bezier(.3,.7,.2,1), opacity .45s; }
+.dash.sub .blades { padding: 0; }
+.dash.sub .wall.l { transform: translateX(-100%); opacity: 0; }
+.dash.sub .wall.r { transform: translateX(100%); opacity: 0; }
+.dash.sub .blade:not(.active) { flex-basis: 0; opacity: 0; pointer-events: none; filter: none; overflow: hidden; }
+.dash.sub .blade.active .tab { opacity: 0; pointer-events: none; }
+.dash.sub .blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]).active .panel { --pl: 0px; --pr: 0px; left: 0; right: 0; --gx: clamp(14px, 12.5vw, 170px); }
+.dash.sub .blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .head { padding-left: calc(var(--gx) + 16px); }
+.dash.sub .blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .foot.xfoot { padding-left: calc(var(--gx) + 6px); padding-right: calc(var(--gx) - 4px); }
+.dash.sub .blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel { --R: 0px; }
+
+/* ======================= v5: measured against reference frames (scored) ======================= */
+/* background: flatter, closer to the sampled greens */
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel {
+  background:
+    radial-gradient(46% 42% at 58% 52%, var(--c1) 0%, transparent 72%),
+    radial-gradient(40% 36% at 18% 80%, color-mix(in srgb, var(--c1) 70%, transparent) 0%, transparent 70%),
+    radial-gradient(34% 30% at 88% 30%, color-mix(in srgb, var(--c2) 70%, #000) 0%, transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c1) 48%, var(--c2)), color-mix(in srgb, var(--c1) 58%, var(--c2)));
+}
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .head {
+  min-height: clamp(66px, 12.2vh, 88px); padding-bottom: 0; line-height: 1.15; font-size: clamp(22px, 4.86vh, 35px);
+  background: linear-gradient(180deg, rgba(150,175,150,.46) 0%, rgba(110,150,105,.2) 45%, rgba(0,60,0,.25) 100%);
+}
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .foot.xfoot {
+  padding-top: 5px; padding-left: calc(var(--gx) + var(--pl) - 3px); padding-right: calc(var(--gx) + var(--pr) - 10px);
+  background: linear-gradient(180deg, rgba(5,80,5,.40) 0%, rgba(0,70,0,.2) 40%, rgba(110,150,105,.16) 100%);
+}
+.dash.sub .blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .foot.xfoot { padding-left: calc(var(--gx) + 30px); padding-right: calc(var(--gx) - 7px); }
+.xf-col { gap: 0; }
+.xo { font-size: clamp(17px, 4.2vh, 30px); line-height: 1; min-height: 32px; gap: 6px; }
+.xo .bb { width: 30px; height: 30px; font-size: 17px; }
+.xo .bb.off, .xo.dis .bb { width: 27px; height: 27px; font-size: 15px; }
+
+/* home: text scale + geometry */
+.xhome { grid-template-columns: 397px minmax(0, 1fr); column-gap: 0; }
+.pcard { width: 391px; max-width: 100%; }
+.pbar { height: 32px; }
+.pbody { padding: 7px 14px; }
+.pcard .name-input { font-size: clamp(20px, 4.5vh, 33px); height: 30px; }
+.pstats { font-size: clamp(16px, 3.9vh, 28px); }
+.mlist { margin-top: 10px; }
+.mrow { font-size: clamp(18px, 4.1vh, 30px); }
+.mdesc { font-size: clamp(18px, 4.2vh, 30px); line-height: 1.1; }
+.brand { height: 128px; margin-bottom: 18px; }
+
+/* library */
+.xtab { font-size: clamp(20px, 4.5vh, 33px); }
+.xrow { font-size: clamp(18px, 4.15vh, 30px); }
+.xcount { font-size: clamp(16px, 3.6vh, 26px); }
+.xc-h { font-size: clamp(18px, 4vh, 29px); }
+.xc-t { font-size: clamp(17px, 4.1vh, 29px); line-height: 1.1; }
+.xc-d { font-size: clamp(17px, 4.1vh, 29px); line-height: 1.1; }
+.xgrid { grid-template-columns: 465px 458px; gap: 25px; }
+
+/* library geometry (ref 047) */
+.xlib { display: flex; flex-direction: column; padding-bottom: 20px; }
+.xtabs { gap: 58px; padding-left: calc(var(--gx) + var(--pl) + 11px); margin-bottom: 8px; }
+.xgrid { flex: 1; min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+.xl2 { display: flex; flex-direction: column; min-height: 0; }
+.xlist { flex: 0 1 auto; max-height: none; min-height: 0; border-top-width: 2px; }
+.xrow { height: 46px; min-height: 46px; line-height: 1; padding-top: 0; padding-bottom: 0; }
+.xcard { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.xc-d { flex: 1; max-height: none; }
+.xc-top { padding: 10px 12px 10px; }
+.xcount { margin-top: auto; padding-top: 6px; text-align: center; }
+
+/* achievements geometry (ref 086) */
+.xach { padding-top: 17px; gap: 3px; padding-left: calc(var(--gx) + var(--pl) + 23px); }
+.agames { --rowh: 108px; position: relative; width: 162px; border-top: 2px solid rgba(0,50,0,.3); overflow: visible; max-height: none; }
+.agame { height: var(--rowh); border-bottom: 2px solid rgba(0,50,0,.3); }
+.agame .thumb.big { width: 84px; height: 84px; border-radius: 6px; background: transparent; box-shadow: none; }
+.agame .thumb.big svg.i { width: 56px; height: 56px; color: #eaf6e4; }
+.agame.sel { margin-right: -40px; padding-right: 40px; position: relative; z-index: 2; border-top: 0;
+  background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.35) 60%, rgba(255,255,255,0)); }
+.agame.above { border-bottom-right-radius: 12px; } .agame.below { border-top-right-radius: 12px; }
+.agames::after { content: ""; position: absolute; top: 0; bottom: -250px; right: -3px; width: 3px; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, rgba(5,50,5,.5), rgba(255,255,255,.3));
+  -webkit-mask: linear-gradient(#000 0 calc(var(--sel) * var(--rowh)), transparent 0 calc((var(--sel) + 1) * var(--rowh)), #000 0);
+          mask: linear-gradient(#000 0 calc(var(--sel) * var(--rowh)), transparent 0 calc((var(--sel) + 1) * var(--rowh)), #000 0); }
+.aright { margin-left: 20px; }
+.asum { height: 82px; padding: 0 16px; font-size: clamp(18px, 4.2vh, 30px); line-height: 1.15; border-radius: 9px; }
+.ascore { font-size: clamp(18px, 4.2vh, 30px); }
+.agrid { grid-template-columns: repeat(6, 1fr); gap: 22px 30px; margin: 28px 0 12px 20px; max-width: 760px; }
+.atile { aspect-ratio: 96 / 87; }
+.adetail { margin-left: 20px; font-size: clamp(17px, 3.8vh, 27px); line-height: 1.15; }
+
+.aright { margin-left: 0; }
+.agames::after { bottom: -30px; }
+/* diamond button layout like the real footer: top-row orbs are offset from the bottom-row orbs */
+.xf-col.l .xo:first-child { margin-left: 21px; }
+.xf-col.r .xo:first-child { margin-right: 20px; }
+
+/* v6: colour calibration from per-band RGB deltas against the reference */
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel {
+  background:
+    linear-gradient(180deg, transparent 62%, rgba(165,178,165,.20) 100%),
+    radial-gradient(46% 42% at 58% 52%, color-mix(in srgb, var(--c1) 88%, var(--c2)) 0%, transparent 72%),
+    radial-gradient(40% 36% at 18% 80%, color-mix(in srgb, var(--c1) 60%, transparent) 0%, transparent 70%),
+    radial-gradient(34% 30% at 88% 30%, color-mix(in srgb, var(--c2) 70%, #000) 0%, transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c1) 46%, var(--c2)), color-mix(in srgb, var(--c1) 56%, var(--c2)));
+}
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel.has-img { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.14)), var(--bgimg) center / cover no-repeat; }
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .head { background: linear-gradient(180deg, rgba(132,145,132,.55) 0%, rgba(110,140,105,.22) 45%, rgba(0,60,0,.25) 100%); }
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .foot.xfoot {
+  background:
+    radial-gradient(60% 90% at 50% 0%, rgba(0,50,0,.28), transparent 70%),
+    linear-gradient(180deg, rgba(0,70,0,.26) 0%, rgba(0,70,0,.12) 40%, rgba(150,162,150,.30) 100%);
+}
+
+/* v7: lips and depth (zoomed comparison): no hard white line; soft inner dark + outer drop shadow */
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .head {
+  border-bottom: 0; padding-bottom: 3px;
+  background: linear-gradient(180deg, rgba(132,145,132,.55) 0%, rgba(110,140,105,.20) 42%, rgba(0,60,0,.36) 100%);
+  box-shadow: 0 9px 16px rgba(0,45,0,.38), inset 0 -14px 16px rgba(0,50,0,.30), inset 0 -1px 0 rgba(0,40,0,.35);
+}
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .foot.xfoot {
+  border-top: 0;
+  box-shadow: 0 -9px 16px rgba(0,45,0,.34), inset 0 10px 14px rgba(0,40,0,.22);
+}
+/* frosted band sitting just above the footer (visible in the reference) */
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel {
+  background:
+    linear-gradient(180deg, transparent calc(100% - 156px), rgba(175,190,175,.24) calc(100% - 132px), rgba(175,190,175,.24) calc(100% - 122px), transparent calc(100% - 121px)),
+    linear-gradient(180deg, transparent 62%, rgba(165,178,165,.18) 100%),
+    radial-gradient(46% 42% at 58% 52%, color-mix(in srgb, var(--c1) 88%, var(--c2)) 0%, transparent 72%),
+    radial-gradient(40% 36% at 18% 80%, color-mix(in srgb, var(--c1) 60%, transparent) 0%, transparent 70%),
+    radial-gradient(34% 30% at 88% 30%, color-mix(in srgb, var(--c2) 70%, #000) 0%, transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c1) 46%, var(--c2)), color-mix(in srgb, var(--c1) 56%, var(--c2)));
+}
+.dash.sub .blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel {
+  background:
+    linear-gradient(180deg, transparent 90px, rgba(190,205,190,.17) 92px, rgba(190,205,190,.17) 156px, transparent 158px),
+    linear-gradient(180deg, transparent calc(100% - 156px), rgba(175,190,175,.24) calc(100% - 132px), rgba(175,190,175,.24) calc(100% - 122px), transparent calc(100% - 121px)),
+    linear-gradient(180deg, transparent 62%, rgba(165,178,165,.18) 100%),
+    radial-gradient(46% 42% at 58% 52%, color-mix(in srgb, var(--c1) 88%, var(--c2)) 0%, transparent 72%),
+    radial-gradient(40% 36% at 18% 80%, color-mix(in srgb, var(--c1) 60%, transparent) 0%, transparent 70%),
+    radial-gradient(34% 30% at 88% 30%, color-mix(in srgb, var(--c2) 70%, #000) 0%, transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c1) 46%, var(--c2)), color-mix(in srgb, var(--c1) 56%, var(--c2)));
+}
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel.has-img, .dash.sub .blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel.has-img { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.14)), var(--bgimg) center / cover no-repeat; }
+.xtabs { background: none; border-bottom: 0; }
+
+/* controls: dark glyphs like the real orbs */
+.xo .bb { color: #0b120b; text-shadow: none; }
+.xo .bb.x { color: #0a1630; } .xo .bb.off { color: rgba(20,40,20,.7); }
+
+/* home details */
+.stars svg.i { width: 27px; height: 27px; } .stars { gap: 9px; }
+.mrow { background: linear-gradient(90deg, rgba(0,50,0,.02), rgba(0,50,0,.14)); }
+.mlist::after { bottom: 80px; }
+
+/* v8: library card/list depth */
+.xgrid { margin-top: -4px; }
+.xcard { border: 3px solid rgba(8,48,8,.62); border-radius: 12px; box-shadow: 0 3px 10px rgba(0,40,0,.35), inset 0 0 14px rgba(0,50,0,.28); }
+.xl2 { position: relative; }
+.xl2::after { content: ""; position: absolute; top: 0; bottom: 36px; right: -10px; width: 3px; border-radius: 0 0 8px 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(5,50,5,.55), rgba(255,255,255,.28)); }
+.xcount { transform: translateY(12px); }
+
+/* v9: achievements grid uses the measured fixed pitch (96px tiles, 30px gap); game column starts at the tile row */
+.agrid { grid-template-columns: repeat(6, 96px); gap: 23px 30px; max-width: none; }
+.atile { width: 96px; aspect-ratio: 96 / 87; }
+.agames { margin-top: 96px; }
+@media (max-width: 700px) { .agames { margin-top: 0; } .agrid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); } .atile { width: auto; } }
+
+/* ======================= v10: colour/shading audit (Lab dE, sampled text/shadow/card values) ======================= */
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel {
+  --lights:
+    radial-gradient(46% 42% at 58% 52%, color-mix(in srgb, var(--c1) 88%, var(--c2)) 0%, transparent 72%),
+    radial-gradient(30% 30% at 91% 36%, color-mix(in srgb, var(--c1) 55%, #fff) 0%, transparent 70%),
+    radial-gradient(26% 32% at 5% 38%, color-mix(in srgb, var(--c1) 60%, #fff) 0%, transparent 72%),
+    radial-gradient(40% 36% at 18% 82%, color-mix(in srgb, var(--c1) 60%, transparent) 0%, transparent 70%),
+    linear-gradient(112deg, transparent 18%, rgba(255,255,255,.07) 27%, transparent 36%),
+    linear-gradient(112deg, transparent 52%, rgba(0,50,0,.07) 60%, transparent 70%),
+    radial-gradient(30% 26% at 72% 92%, color-mix(in srgb, var(--c2) 70%, #000) 0%, transparent 75%);
+  background:
+    linear-gradient(180deg, transparent calc(100% - 156px), rgba(175,190,175,.24) calc(100% - 132px), rgba(175,190,175,.24) calc(100% - 122px), transparent calc(100% - 121px)),
+    linear-gradient(180deg, transparent 62%, rgba(165,178,165,.16) 100%),
+    var(--lights),
+    linear-gradient(180deg, color-mix(in srgb, var(--c1) 46%, var(--c2)), color-mix(in srgb, var(--c1) 56%, var(--c2)));
+}
+.dash.sub .blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel {
+  background:
+    linear-gradient(180deg, transparent 90px, rgba(190,205,190,.17) 92px, rgba(190,205,190,.17) 156px, transparent 158px),
+    linear-gradient(180deg, transparent calc(100% - 156px), rgba(175,190,175,.24) calc(100% - 132px), rgba(175,190,175,.24) calc(100% - 122px), transparent calc(100% - 121px)),
+    linear-gradient(180deg, transparent 62%, rgba(165,178,165,.16) 100%),
+    var(--lights),
+    linear-gradient(180deg, color-mix(in srgb, var(--c1) 46%, var(--c2)), color-mix(in srgb, var(--c1) 56%, var(--c2)));
+}
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel.has-img, .dash.sub .blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel.has-img { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.14)), var(--bgimg) center / cover no-repeat; }
+
+/* text: header/footer are white with a hard black shadow; CONTENT text is near-black (as in the original) */
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .head, .xo, .xtab.on { text-shadow: 0 1px 1px rgba(0,0,0,.85), 0 2px 3px rgba(0,20,0,.55); }
+.mrow, .mdesc, .xrow, .xc-h, .xc-t, .xc-d, .xcount, .asum, .adetail, .agame, .pstats, .xtab {
+  color: #04100a; text-shadow: 0 1px 0 rgba(255,255,255,.22);
+}
+.xtab { color: rgba(4,16,10,.82); } .xtab.on { color: #fff; }
+.xrow.sel, .mrow.sel { color: #020a02; text-shadow: none; }
+.xrow svg.fv { color: #ffd633; }
+.asum strong, .asum span, .ascore { color: #04100a; }
+.mrow svg.i { color: rgba(240,252,236,.95); filter: drop-shadow(0 1px 1px rgba(0,30,0,.55)); }
+.mdesc { text-shadow: 0 1px 0 rgba(255,255,255,.2); }
+
+/* profile card: green-tinted glass (sampled ref #73cf62 left -> #5fa75d right), stronger border */
+.pcard { background: linear-gradient(90deg, rgba(170,255,140,.42), rgba(150,200,150,.20) 85%), linear-gradient(180deg, rgba(255,255,255,.10), rgba(0,40,0,.06));
+  border: 2px solid rgba(215,245,200,.8); box-shadow: 0 3px 8px rgba(0,40,0,.4), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 6px rgba(0,50,0,.18); }
+.pbar { background: linear-gradient(90deg, #b8ac4c, #8da849 88%); }
+
+/* selected row: deep dark bottom edge + shadow fall-off (ref: lum 165 -> 65 line -> 106 -> 142 -> 161) */
+.mrow.sel {
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.6) 22%, rgba(255,255,255,.9) 46%, rgba(255,255,255,.45) 70%, rgba(255,255,255,0) 100%);
+}
+.mrow.sel::before { top: -3px; height: 3px; background: linear-gradient(90deg, rgba(0,35,0,.5) 35%, rgba(0,35,0,0) 95%); }
+.mrow.sel::after { bottom: -11px; height: 14px;
+  background: linear-gradient(180deg, rgba(0,22,0,.2) 0 1px, rgba(0,22,0,.82) 1px 4px, rgba(0,30,0,.4) 6px, transparent 14px);
+  -webkit-mask: linear-gradient(90deg, #000 38%, transparent 96%); mask: linear-gradient(90deg, #000 38%, transparent 96%); }
+.xrow.sel { box-shadow: 0 4px 6px rgba(0,30,0,.45), inset 0 1px 0 rgba(255,255,255,.7); border-bottom-color: rgba(0,25,0,.8); }
+
+/* ======================= v12: user info card (scored on its own) + connected selection ======================= */
+.pcard {
+  border: 2px solid rgba(6,46,6,.78); border-radius: 11px;
+  background: linear-gradient(90deg, rgba(120,235,100,.40), rgba(105,215,92,.16) 88%), linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 45%, rgba(255,255,255,.10));
+  box-shadow: 0 2px 0 rgba(0,25,0,.75), 0 5px 8px rgba(0,30,0,.5), inset 0 0 0 1px rgba(205,245,190,.6), inset 0 -2px 6px rgba(0,60,0,.18);
+}
+.pbar { height: 34px; position: relative;
+  background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,0) 55%, rgba(0,0,0,.08)), linear-gradient(90deg, #b3a645, #9eb04a 92%);
+  border-bottom: 1px solid rgba(255,255,255,.5); }
+.pcard .name-input { -webkit-text-stroke: .35px currentColor; color: #14140a; }
+.pico { position: absolute; right: 8px; top: 3px; width: 24px; height: 28px; color: rgba(255,255,230,.8); }
+.pico svg.i { width: 24px; height: 24px; stroke-width: 1.3; }
+.pbody { padding: 6px 14px 7px; }
+.pbody .orb { width: 78px; height: 78px; border: 2px solid rgba(8,56,8,.85); box-shadow: 0 0 0 1px rgba(150,220,130,.7); border-radius: 3px; }
+.gdot { width: 29px; height: 29px; font-size: 20px; margin-right: 1px; background: #0a120a; border: 2px solid rgba(180,230,160,.35); font-weight: 700; }
+.stars { gap: 3px; }
+.stars svg.i { width: 34px; height: 34px; stroke: #9a7400; stroke-width: 1.3; margin: -4px -1px; }
+.stars svg.i path[fill] { fill: #f7c81c; }
+.pstats { -webkit-text-stroke: .3px currentColor; }
+.mlist { margin-top: 10px; }
+
+/* selection ends at the divider so row + divider read as one object */
+.mrow.sel { margin-right: 0; padding-right: 12px;
+  background: linear-gradient(90deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.6) 22%, rgba(255,255,255,.9) 46%, rgba(255,255,255,.55) 74%, rgba(255,255,255,.28) 100%); }
+.mrow.sel::before { background: linear-gradient(90deg, rgba(0,35,0,.5) 35%, rgba(0,35,0,.3) 100%); }
+.mrow.sel::after { -webkit-mask: linear-gradient(90deg, #000 40%, rgba(0,0,0,.5) 100%); mask: linear-gradient(90deg, #000 40%, rgba(0,0,0,.5) 100%); }
+.mrow.sel { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+
+/* v13: card alignment from zoomed comparison (text 3-6px low, 2px right) */
+.pbar { border-bottom: 0; }
+.pcard .name-input { transform: translateY(-5px); margin-left: -8px; }
+.pbody { padding: 3px 14px 9px 11px; gap: 12px; }
+.xhome { padding-top: 9px; }
+.pcard .name-input { transform: translateY(-2px); }
+.pcard .name-input { margin-left: -2px; } .pbody { padding-left: 13px; gap: 13px; }
+
+/* ======================= v16: radial-gradient background like the original (works for every colour preset) ======================= */
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel {
+  --lights:
+    radial-gradient(ellipse 60% 55% at 56% 48%, color-mix(in srgb, var(--c1) 94%, #fff) 0%, color-mix(in srgb, var(--c1) 92%, transparent) 35%, transparent 75%),
+    radial-gradient(ellipse 34% 46% at 4% 42%, color-mix(in srgb, var(--c1) 62%, #fff) 0%, transparent 72%),
+    radial-gradient(ellipse 30% 40% at 96% 40%, color-mix(in srgb, var(--c1) 58%, #fff) 0%, transparent 72%),
+    radial-gradient(ellipse 36% 26% at 30% 18%, color-mix(in srgb, var(--c2) 55%, transparent) 0%, transparent 75%),
+    radial-gradient(ellipse 38% 24% at 74% 88%, color-mix(in srgb, var(--c2) 80%, #000) 0%, transparent 75%),
+    radial-gradient(ellipse 85% 80% at 50% 50%, transparent 55%, color-mix(in srgb, var(--c2) 60%, #000) 135%);
+}
+
+/* v17: blade metrics measured from the reference (pitch ~46px, wide outer walls) */
+.tab .lbl span { letter-spacing: .01em; }
+
+
+/* ======================= v18: Media blade shares the Games-blade screens (blue) ======================= */
+/* header/footer/panel rules above now apply to games + media. Blue tints for the pieces that were green. */
+.blade[data-id="search"] .panel { --R: clamp(28px, 6.1vh, 44px); }
+.blade[data-id="search"] .head { background: linear-gradient(180deg, rgba(150,170,200,.55) 0%, rgba(90,140,205,.22) 42%, rgba(0,35,100,.34) 100%);
+  box-shadow: 0 9px 16px rgba(0,30,90,.36), inset 0 -14px 16px rgba(0,40,110,.28), inset 0 -1px 0 rgba(0,30,90,.35); }
+.blade[data-id="search"] .foot.xfoot { background: radial-gradient(60% 90% at 50% 0%, rgba(0,40,110,.28), transparent 70%), linear-gradient(180deg, rgba(0,50,130,.28) 0%, rgba(0,50,130,.12) 40%, rgba(150,170,200,.30) 100%);
+  box-shadow: 0 -9px 16px rgba(0,30,90,.34), inset 0 10px 14px rgba(0,30,90,.22); }
+.blade[data-id="search"] .pcard { background: linear-gradient(90deg, rgba(120,190,255,.45), rgba(110,170,240,.18) 88%), linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 45%, rgba(255,255,255,.10));
+  border-color: rgba(4,30,80,.78); box-shadow: 0 2px 0 rgba(0,15,50,.75), 0 5px 8px rgba(0,25,70,.5), inset 0 0 0 1px rgba(190,225,255,.6), inset 0 -2px 6px rgba(0,40,110,.18); }
+.blade[data-id="search"] .mrow:not(.sel) { background: linear-gradient(90deg, rgba(0,30,90,.02), rgba(0,30,90,.14)); border-bottom-color: rgba(0,30,90,.42); color: #04101a; }
+.blade[data-id="search"] .mrow svg.i { filter: drop-shadow(0 1px 1px rgba(0,20,60,.55)); }
+.blade[data-id="search"] .mrow.sel::before { background: linear-gradient(90deg, rgba(0,20,60,.5) 35%, rgba(0,20,60,.3) 100%); }
+.blade[data-id="search"] .mrow.sel::after { background: linear-gradient(180deg, rgba(0,12,40,.2) 0 1px, rgba(0,12,40,.82) 1px 4px, rgba(0,20,60,.4) 6px, transparent 14px); }
+.blade[data-id="search"] .mlist::after, .blade[data-id="search"] .xl2::after { background: linear-gradient(90deg, rgba(5,30,80,.55), rgba(255,255,255,.28)); }
+.blade[data-id="search"] .xrow { border-bottom-color: rgba(0,30,90,.4); }
+.blade[data-id="search"] .xlist { border-top-color: rgba(0,30,90,.4); }
+.blade[data-id="search"] .xcard { background: rgba(60,150,240,.28); border-color: rgba(4,28,80,.62); box-shadow: 0 3px 10px rgba(0,30,90,.35), inset 0 0 14px rgba(0,40,110,.28); }
+.blade[data-id="search"] .xrow.sel { border-bottom-color: rgba(0,15,50,.8); box-shadow: 0 4px 6px rgba(0,20,70,.45), inset 0 1px 0 rgba(255,255,255,.7); }
+.blade[data-id="search"] .mdesc, .blade[data-id="search"] .xc-d { text-shadow: 0 1px 0 rgba(255,255,255,.2); }
+.blade[data-id="search"] .xplay { color: #0b2347; background: linear-gradient(180deg, #fff, #cfe2fa); }
+.thumb.sw { box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
+.thumb svg.i { color: rgba(240,248,255,.95); }
+
+/* media viewer (pictures / videos / music) */
+.mview .mv-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 12px; }
+.mview .mv-stage img, .mview .mv-stage video { max-width: 100%; max-height: 100%; object-fit: contain; }
+.mview .mv-stage audio { width: min(520px, 90%); }
+.mview .mv-stage .mv-cover { width: 180px; height: 180px; border-radius: 8px; }
+
+/* Media lists (ref 065): text-only rows, big preview on the right, no card frame */
+.mlib .xrow .thumb { display: none; }
+.mlib .xgrid { grid-template-columns: 595px 1fr; }
+.mlib .xcard { border: 0; background: none; box-shadow: none; border-radius: 0; }
+.mlib .xcard .xc-h { display: none; }
+.mlib .xc-top { flex-direction: column; align-items: flex-start; padding: 0; gap: 12px; }
+.mlib .xc-top .thumb { width: 218px; height: 208px; border-radius: 2px; }
+.mlib .xc-top .thumb svg.i { width: 72px; height: 72px; }
+.mlib .xc-d { padding: 14px 0; flex: none; }
+.blade[data-id="search"] .mlib .xcard { border: 0; background: none; box-shadow: none; }
+.mlib .thumb::before, .mlib .thumb::after { display: none; }
+
+/* ======================= v19: Settings blade (purple) mirrors the Media blue block ======================= */
+/* header/footer/panel rules above now apply to games + media. Blue tints for the pieces that were green. */
+.blade[data-id="settings"] .panel { --R: clamp(28px, 6.1vh, 44px); }
+.blade[data-id="settings"] .head { background: linear-gradient(180deg, rgba(195,145,205,.55) 0%, rgba(135,115,210,.22) 42%, rgba(55,10,100,.34) 100%);
+  box-shadow: 0 9px 16px rgba(50,9,90,.36), inset 0 -14px 16px rgba(61,12,110,.28), inset 0 -1px 0 rgba(50,9,90,.35); }
+.blade[data-id="settings"] .foot.xfoot { background: radial-gradient(60% 90% at 50% 0%, rgba(61,12,110,.28), transparent 70%), linear-gradient(180deg, rgba(72,15,130,.28) 0%, rgba(72,15,130,.12) 40%, rgba(195,145,205,.30) 100%);
+  box-shadow: 0 -9px 16px rgba(50,9,90,.34), inset 0 10px 14px rgba(50,9,90,.22); }
+.blade[data-id="settings"] .pcard { background: linear-gradient(90deg, rgba(165,165,255,.45), rgba(155,145,245,.18) 88%), linear-gradient(180deg, rgba(255,230,255,.12), rgba(255,230,255,0) 45%, rgba(255,230,255,.10));
+  border-color: rgba(44,9,80,.78); box-shadow: 0 2px 0 rgba(28,4,50,.75), 0 5px 8px rgba(38,8,70,.5), inset 0 0 0 1px rgba(235,200,255,.6), inset 0 -2px 6px rgba(61,12,110,.18); }
+.blade[data-id="settings"] .mrow:not(.sel) { background: linear-gradient(90deg, rgba(50,9,90,.02), rgba(50,9,90,.14)); border-bottom-color: rgba(50,9,90,.42); color: #04101a; }
+.blade[data-id="settings"] .mrow svg.i { filter: drop-shadow(0 1px 1px rgba(33,6,60,.55)); }
+.blade[data-id="settings"] .mrow.sel::before { background: linear-gradient(90deg, rgba(33,6,60,.5) 35%, rgba(33,6,60,.3) 100%); }
+.blade[data-id="settings"] .mrow.sel::after { background: linear-gradient(180deg, rgba(22,4,40,.2) 0 1px, rgba(22,4,40,.82) 1px 4px, rgba(33,6,60,.4) 6px, transparent 14px); }
+.blade[data-id="settings"] .mlist::after, .blade[data-id="settings"] .xl2::after { background: linear-gradient(90deg, rgba(44,9,80,.55), rgba(255,230,255,.28)); }
+.blade[data-id="settings"] .xrow { border-bottom-color: rgba(50,9,90,.4); }
+.blade[data-id="settings"] .xlist { border-top-color: rgba(50,9,90,.4); }
+.blade[data-id="settings"] .xcard { background: rgba(105,125,245,.28); border-color: rgba(44,8,80,.62); box-shadow: 0 3px 10px rgba(50,9,90,.35), inset 0 0 14px rgba(61,12,110,.28); }
+.blade[data-id="settings"] .xrow.sel { border-bottom-color: rgba(28,4,50,.8); box-shadow: 0 4px 6px rgba(38,6,70,.45), inset 0 1px 0 rgba(255,230,255,.7); }
+.blade[data-id="settings"] .mdesc, .blade[data-id="settings"] .xc-d { text-shadow: 0 1px 0 rgba(255,230,255,.2); }
+.blade[data-id="settings"] .xplay { color: #241047; background: linear-gradient(180deg, #fff, #e6d9fb); }
+.thumb.sw { box-shadow: inset 0 0 0 1px rgba(255,230,255,.5); }
+.thumb svg.i { color: rgba(255,223,255,.95); }
+
+
+
+/* ======================= v20: new-reference pass: disc bar, level-2 screens, arcade, settings ======================= */
+/* level-2: other blades slide away, the active tab and both walls stay */
+.dash.sub2 .blade:not(.active) { flex-basis: 0; opacity: 0; pointer-events: none; filter: none; overflow: hidden; }
+.dash.sub2 .blade.active .panel { --gx: 30px; }
+
+/* disc bar under the home menus */
+.xhome { grid-template-rows: minmax(0, 1fr) auto; }
+.disc { grid-column: 1 / -1; display: flex; align-items: center; height: 45px; margin: 6px 0 30px; position: relative; padding-left: 78px;
+  border: 2px solid rgba(0,30,10,.28); border-radius: 24px; background: linear-gradient(180deg, rgba(0,0,0,.10), rgba(255,255,255,.06)); box-shadow: inset 0 2px 4px rgba(0,0,0,.18), 0 1px 0 rgba(255,255,255,.2); }
+.disc-orb { position: absolute; left: -6px; top: 50%; width: 76px; height: 76px; margin-top: -38px; border-radius: 50%; border: 3px solid rgba(0,30,10,.22); background: radial-gradient(circle, rgba(255,255,255,.14), rgba(0,0,0,.08)); display: grid; place-items: center; }
+.disc-orb i { width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(0,30,10,.3); background: rgba(255,255,255,.08); }
+.disc-t { font-size: clamp(18px, 3.4vh, 25px); color: #04100a; text-shadow: 0 1px 0 rgba(255,255,255,.22); }
+.xhome .mlist::after { bottom: 0; }
+.xhome .mlist { margin-bottom: 4px; }
+
+/* stars: empty stars are pale outlines like the original */
+.stars svg.i { stroke: #eef3e8; stroke-width: 1.4; filter: drop-shadow(0 1px 0 rgba(0,40,0,.55)); }
+.stars svg.i path[fill] { fill: #f7c81c; stroke: #9a7400; }
+
+/* menu rows: disabled + two-line */
+.mrow.off { opacity: .55; }
+.mrow.two { height: calc(var(--rowh) * 1.55); }
+.mrow.two span { white-space: pre-line; line-height: 1.1; }
+
+/* arcade screen */
+.xarc { padding-top: 6px; }
+.abanner { height: 162px; width: 100%; border: 3px solid rgba(8,40,8,.55); border-radius: 12px; background: linear-gradient(180deg, #5a5f60, #474c4d); box-shadow: inset 0 0 10px rgba(0,0,0,.35); display: grid; place-items: center; overflow: hidden; position: relative; margin-bottom: 10px; }
+.abanner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.abanner span { position: relative; font-size: 34px; letter-spacing: .06em; color: #f1f4ee; text-shadow: 0 2px 3px rgba(0,0,0,.6); }
+.abrand { height: 118px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 14px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.45); }
+.abrand small { font-size: 22px; letter-spacing: .08em; font-style: italic; color: #ff7a2a; }
+.abrand b { font-size: 64px; letter-spacing: .08em; font-weight: 700; line-height: 1; }
+.rpane h3 { margin: 0; font-weight: 500; font-size: clamp(18px, 4.2vh, 30px); line-height: 1.15; color: #04100a; text-shadow: 0 1px 0 rgba(255,255,255,.2); }
+.rpane .cur { margin: 0 0 22px; font-size: clamp(17px, 3.8vh, 27px); color: #04100a; }
+.rpane .mdesc { padding-top: 0; }
+
+/* settings (System layout): no profile card, list starts under the header */
+.xhome.nocard { padding-top: 17px; }
+.nocard .mlist { margin-top: 0; }
+.xl2c { grid-template-columns: 494px minmax(0, 1fr); column-gap: 22px; }
+.rpane .avatar-box, .rpane .acc-card { margin: 0 0 14px; }
+
+/* empty level-2 message */
+.xempty { display: grid; place-items: center; text-align: center; font-size: clamp(20px, 4.4vh, 31px); line-height: 1.25; color: #04100a; text-shadow: 0 1px 0 rgba(255,255,255,.2); }
+.xempty p { margin: 0; }
+
+.disc-t { font-size: 30px; font-weight: 500; -webkit-text-stroke: .4px currentColor; }
+.dash.sub2 .blade.active .panel { --gx: 42px; }
+.xarc { padding-top: 16px; }
+.abrand { height: 150px; padding-top: 18px; }
+/* bright edge rim where the active panel meets the blades */
+.panel::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 3px 0 3px -1px rgba(var(--rim), .75), inset -3px 0 3px -1px rgba(var(--rim), .6); }
+.blade[data-id="games"] .panel { --rim: 120,255,80; } .blade[data-id="search"] .panel { --rim: 110,190,255; } .blade[data-id="settings"] .panel { --rim: 190,150,255; } .blade[data-id="market"] .panel { --rim: 255,190,90; }
+.dash.sub .panel::after { display: none; }
+
+.dash.sub2 .blade.active:not(:last-child) .panel { right: 0; --pr: 0px; }
+.xempty { place-items: start center; padding-top: 150px; }
+.blade[data-id="settings"].active .panel { right: 0; --pr: 0px; }
+.blade[data-id="settings"].active .panel, .dash.sub2 .blade.active:not(:last-child) .panel { right: -70px; --pr: 70px; }
+
+/* ======================= v21: HRY Live (orange) mirrors the Media block ======================= */
+
+/* header/footer/panel rules above now apply to games + media. Blue tints for the pieces that were green. */
+.blade[data-id="market"] .panel { --R: clamp(28px, 6.1vh, 44px); }
+.blade[data-id="market"] .head { background: linear-gradient(180deg, rgba(200,136,82,.55) 0%, rgba(205,98,50,.22) 42%, rgba(70,38,4,.34) 100%);
+  box-shadow: 0 9px 16px rgba(63,34,3,.36), inset 0 -14px 16px rgba(77,42,4,.28), inset 0 -1px 0 rgba(63,34,3,.35); }
+.blade[data-id="market"] .foot.xfoot { background: radial-gradient(60% 90% at 50% 0%, rgba(77,42,4,.28), transparent 70%), linear-gradient(180deg, rgba(91,49,5,.28) 0%, rgba(91,49,5,.12) 40%, rgba(200,136,82,.30) 100%);
+  box-shadow: 0 -9px 16px rgba(63,34,3,.34), inset 0 10px 14px rgba(63,34,3,.22); }
+.blade[data-id="market"] .pcard { background: linear-gradient(90deg, rgba(255,132,66,.45), rgba(240,119,61,.18) 88%), linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 45%, rgba(255,255,255,.10));
+  border-color: rgba(56,30,3,.78); box-shadow: 0 2px 0 rgba(35,19,2,.75), 0 5px 8px rgba(49,27,2,.5), inset 0 0 0 1px rgba(255,176,105,.6), inset 0 -2px 6px rgba(77,42,4,.18); }
+.blade[data-id="market"] .mrow:not(.sel) { background: linear-gradient(90deg, rgba(63,34,3,.02), rgba(63,34,3,.14)); border-bottom-color: rgba(63,34,3,.42); color: #04101a; }
+.blade[data-id="market"] .mrow svg.i { filter: drop-shadow(0 1px 1px rgba(42,23,2,.55)); }
+.blade[data-id="market"] .mrow.sel::before { background: linear-gradient(90deg, rgba(42,23,2,.5) 35%, rgba(42,23,2,.3) 100%); }
+.blade[data-id="market"] .mrow.sel::after { background: linear-gradient(180deg, rgba(28,15,1,.2) 0 1px, rgba(28,15,1,.82) 1px 4px, rgba(42,23,2,.4) 6px, transparent 14px); }
+.blade[data-id="market"] .mlist::after, .blade[data-id="market"] .xl2::after { background: linear-gradient(90deg, rgba(56,30,3,.55), rgba(255,255,255,.28)); }
+.blade[data-id="market"] .xrow { border-bottom-color: rgba(63,34,3,.4); }
+.blade[data-id="market"] .xlist { border-top-color: rgba(63,34,3,.4); }
+.blade[data-id="market"] .xcard { background: rgba(240,89,33,.28); border-color: rgba(56,30,3,.62); box-shadow: 0 3px 10px rgba(63,34,3,.35), inset 0 0 14px rgba(77,42,4,.28); }
+.blade[data-id="market"] .xrow.sel { border-bottom-color: rgba(35,19,2,.8); box-shadow: 0 4px 6px rgba(49,27,2,.45), inset 0 1px 0 rgba(255,255,255,.7); }
+.blade[data-id="market"] .mdesc, .blade[data-id="market"] .xc-d { text-shadow: 0 1px 0 rgba(255,255,255,.2); }
+.blade[data-id="market"] .xplay { color: #4a2208; background: linear-gradient(180deg, #fff, #fde2b8); }
+.thumb.sw { box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
+.thumb svg.i { color: rgba(240,248,255,.95); }
+
+
+.xlive .mlist { flex: none; min-height: 0; }
+.xlive .mlist::after { bottom: 0; }
+.lbanner { height: 140px; margin: 14px 0 0; border-radius: 10px; }
+.mlist.tall { --rowh: 70px; }
+.mlist.tall .mrow { font-size: 1.02em; }
+.lfh { display: flex; align-items: center; gap: 12px; height: 70px; font-size: clamp(20px, 4.2vh, 30px); color: #04100a; border-top: 2px solid rgba(60,30,0,.4); border-bottom: 2px solid rgba(60,30,0,.4); }
+.lfh svg.i { width: 40px; height: 40px; }
+.lfeat { position: relative; margin-top: 10px; height: 330px; border: 3px solid rgba(60,40,10,.55); border-radius: 10px; background: linear-gradient(135deg, rgba(190,150,90,.75), rgba(215,175,110,.6)); box-shadow: inset 0 0 14px rgba(60,30,0,.3); overflow: hidden; display: flex; align-items: flex-end; justify-content: flex-end; padding: 14px 18px; }
+.lfeat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .5; }
+.lfeat span { position: relative; font-size: 34px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.55); }
+.xstore .mdesc { margin-top: 12px; }
+.xacts { display: flex; gap: 10px; flex-wrap: wrap; }
+.xrow .tg { margin-left: auto; font-size: .62em; opacity: .75; letter-spacing: .06em; padding-right: 10px; }
+.mlib .xrow { display: flex; align-items: center; }
+
+.blade[data-id="market"] .pbar { background: linear-gradient(180deg, #f0cd5a, #e0a93c); }
+.blade[data-id="market"] .head { background: linear-gradient(180deg, rgba(235,170,100,.55) 0%, rgba(215,130,55,.22) 45%, rgba(150,75,15,.30) 100%); box-shadow: 0 9px 16px rgba(110,50,0,.3), inset 0 -14px 16px rgba(120,60,0,.2), inset 0 -1px 0 rgba(110,50,0,.3); }
+.blade[data-id="market"] .foot.xfoot { background: radial-gradient(60% 90% at 50% 0%, rgba(150,80,10,.14), transparent 70%), linear-gradient(180deg, rgba(255,175,70,.22) 0%, rgba(235,140,40,.10) 40%, rgba(255,200,130,.28) 100%); box-shadow: 0 -9px 16px rgba(110,50,0,.28), inset 0 10px 14px rgba(110,50,0,.16); }
+
+.mlist.tall .mrow { font-size: clamp(20px, 4.1vh, 29px); }
+.lfeat { height: 372px; }
+
+.llist .xc-top .thumb { width: 120px; height: 120px; }
+.llist .xc-top .thumb svg.i { width: 48px; height: 48px; }
+.llist .xc-d p { max-height: 150px; overflow: auto; margin: 0 0 10px; }
+.blade[data-id="market"] .xcard { background: rgba(190,145,80,.30); }
+
+/* v22: swirl texture (derived from the reference ripples) + glossier row icons */
+.panel > .tex { position: absolute; inset: 0; pointer-events: none; background: url("data:image/jpeg;base64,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") center / 100% 100%; mix-blend-mode: soft-light; opacity: .4; z-index: 0; }
+.dash.sub .panel > .tex, .dash.sub2 .panel > .tex { inset: 0; }
+.mrow svg.i { width: 36px; height: 36px; margin-left: -4px; fill: rgba(255,255,255,.38); stroke: #fff; stroke-width: 1.5; filter: drop-shadow(0 2px 1.5px rgba(0,0,0,.45)); }
+.mrow.sel svg.i { fill: rgba(255,255,255,.6); }
+
+/* ======================= v18: your icon PNGs (assets/) ======================= */
+.bb.pngbtn { background: none; box-shadow: none; border-radius: 0; text-shadow: none; }
+.bb.pngbtn img { width: 100%; height: 100%; display: block; }
+.gdot { background: none; border: 0; box-shadow: none; width: 26px; height: 26px; font-size: 0; display: inline-grid; place-items: center; }
+.gdot img { width: 100%; height: 100%; display: block; }
+.bb.pngbtn { position: relative; display: inline-block; }
+.bb.pngbtn .bl { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: .95em; font-weight: 700; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.6); }
+
+/* ======================= v19: background rebuilt from scratch =======================
+   Multi-circle swirl on ::before only (rotating). ::after stays the panel rim (line ~944), so the
+   rim no longer rotates with the swirl. No blur filter: that caused the hard-edge artifact. */
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel {
+  isolation: isolate; overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 18% 0%, rgba(255,255,255,.55), transparent 55%),
+    radial-gradient(90% 70% at 90% 100%, color-mix(in srgb, var(--c2) 70%, #000) 0%, transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c1) 85%, #fff) 0%, var(--c1) 42%, var(--c2) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), inset 0 0 70px rgba(0,0,0,.28);
+}
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel::before {
+  content: ""; position: absolute; left: -50%; top: -50%; width: 200%; height: 200%;
+  pointer-events: none; z-index: -1; filter: none; opacity: .9; inset: auto;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 22%, rgba(255,255,255,.22) 23%, transparent 26%),
+    radial-gradient(circle at 50% 50%, transparent 0 34%, rgba(0,0,0,.14) 35%, transparent 38%),
+    radial-gradient(circle at 36% 38%, rgba(255,255,255,.70) 0 7%, transparent 19%),
+    radial-gradient(circle at 70% 62%, color-mix(in srgb, var(--c1) 35%, #fff) 0 12%, transparent 30%),
+    radial-gradient(circle at 44% 80%, color-mix(in srgb, var(--c2) 55%, #000) 0 14%, transparent 34%),
+    radial-gradient(circle at 86% 22%, rgba(255,255,255,.50) 0 6%, transparent 18%);
+  animation: swirl 42s linear infinite;
+}
+/* keep the content above the swirl */
+.blade:is([data-id="games"],[data-id="search"],[data-id="settings"],[data-id="market"]) .panel > * { position: relative; z-index: 1; }
+
+/* 16:9 screens: more grey either side of the dashboard */
+@media (min-width: 1100px) {
+  .dash { padding-left: max(env(safe-area-inset-left), 4.2vw); padding-right: max(env(safe-area-inset-right), 4.2vw); }
+}
+
+/* v20: store heading stays on one line, like the original */
+.lfh span { white-space: nowrap; }
+
+/* v21: category chips (games tags) and achievements on the library layout */
+.xtabwrap { display: flex; flex-direction: column; gap: 4px; }
+.xchips { flex-wrap: wrap; gap: 4px 16px; padding-top: 0; }
+.xchip { font-size: 21px; opacity: .85; }
+.xchip.on { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.xach2 .asum { margin: 0 0 8px; }
+.xach2 .agrid { gap: 8px; }

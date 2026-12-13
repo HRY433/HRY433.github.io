@@ -8,7 +8,7 @@
 
   const CENTER = 0.484;     // where the bow is widest (fraction of height)
   const SAG_K = 2.53;       // bow depth = SAG_K * R * (t - CENTER)^2
-  const EDGE_DARK = 62;     // darkest point of the roll-off
+  const EDGE_DARK = 90;     // darkest point of the roll-off
   const ROLL = 30;          // roll-off distance (px at R=66)
   const STRIP = 1.5;        // shading strip width (px at R=66)
   const S0 = 0.626, S1 = 0.766;   // where the tab plate's lower S-curve starts / ends (fraction of H)
