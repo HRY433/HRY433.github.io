@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "0 4 * * *"
   workflow_dispatch:
+    inputs:
+      debug:
+        description: "Print raw Steam trailer data for troubleshooting"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -27,6 +32,8 @@ jobs:
 
       - name: Fetch Steam trailers
         run: node tools/steam-trailers.mjs
+        env:
+          DEBUG: ${{ (github.event.inputs.debug || 'false') == 'true' && '1' || '0' }}
 
       - name: Fetch App Store previews
         run: node tools/appstore-trailers.mjs
