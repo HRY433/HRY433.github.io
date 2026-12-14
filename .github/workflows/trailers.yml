@@ -25,8 +25,11 @@ jobs:
         with:
           node-version: 20
 
-      - name: Fetch trailers for games.json
+      - name: Fetch Steam trailers
         run: node tools/steam-trailers.mjs
+
+      - name: Fetch App Store previews
+        run: node tools/appstore-trailers.mjs
 
       - name: Commit updated media.json
         run: |
